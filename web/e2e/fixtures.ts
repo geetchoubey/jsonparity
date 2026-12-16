@@ -41,7 +41,7 @@ export const test = base.extend<{ csp: { violations: () => Promise<string[]> } }
 export { expect };
 
 /** The page title (SPEC §19). */
-export const TITLE = 'JSON Parity — compare and diff JSON privately in your browser';
+export const TITLE = 'JSON Parity — free online JSON diff, private in your browser';
 
 /** The content routes (SPEC §15.1, §19.1): each with its own title,
  *  canonical URL and h1, and its own HTML file for direct loads. */

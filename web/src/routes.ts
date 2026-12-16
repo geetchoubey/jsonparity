@@ -20,7 +20,7 @@ export interface RouteMeta {
   content: ContentName | null;
 }
 
-export const TITLE = 'JSON Parity — compare and diff JSON privately in your browser';
+export const TITLE = 'JSON Parity — free online JSON diff, private in your browser';
 
 export const ROUTES: readonly RouteMeta[] = [
   {
@@ -28,7 +28,7 @@ export const ROUTES: readonly RouteMeta[] = [
     file: 'index.html',
     title: TITLE,
     description:
-      'Compare JSON online without uploading it. JSON Parity is a free, private, client-side JSON diff: key order ignored, numbers compared by value, arrays matched by content or by key, large files welcome.',
+      'Free online JSON diff and compare tool. Your data never leaves the browser: key order is ignored, numbers compare by value, and arrays match by content or key.',
     social: 'A free, private JSON diff that runs entirely in your browser. Nothing is uploaded.',
     ogType: 'website',
     content: null,
