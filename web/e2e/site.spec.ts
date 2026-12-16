@@ -163,7 +163,7 @@ test.describe('discoverability', () => {
     const requested: string[] = [];
     page.on('request', (r) => requested.push(new URL(r.url()).pathname));
     await open(page);
-    expect(await meta(page, 'name', 'description')).toMatch(/^Compare JSON online.*private.*client-side JSON diff/);
+    expect(await meta(page, 'name', 'description')).toMatch(/^Free online JSON diff.*never leaves the browser.*key order is ignored/);
     expect(await meta(page, 'property', 'og:type')).toBe('website');
     expect(await meta(page, 'property', 'og:site_name')).toBe('JSON Parity');
     expect(await meta(page, 'property', 'og:title')).toBe(TITLE);
