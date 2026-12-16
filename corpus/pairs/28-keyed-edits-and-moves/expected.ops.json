@@ -1,0 +1,98 @@
+[
+  {
+    "i": 0,
+    "kind": "move",
+    "a": {
+      "ptr": "/items/2",
+      "path": "$.items[id=3]",
+      "node": 8
+    },
+    "b": {
+      "ptr": "/items/0",
+      "path": "$.items[id=3]",
+      "node": 2
+    },
+    "from": 2,
+    "to": 0,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"id\":3,\"n\":\"c\"}",
+      "b": "{\"id\":3,\"n\":\"C\"}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": {
+      "ptr": "/items/2/n",
+      "path": "$.items[id=3].n",
+      "node": 10
+    },
+    "b": {
+      "ptr": "/items/0/n",
+      "path": "$.items[id=3].n",
+      "node": 4
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"c\"",
+      "b": "\"C\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 2,
+    "kind": "remove",
+    "a": {
+      "ptr": "/items/3",
+      "path": "$.items[id=4]",
+      "node": 11
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "object",
+    "kindB": null,
+    "preview": {
+      "a": "{\"id\":4,\"n\":\"d\"}",
+      "b": null
+    },
+    "size": {
+      "a": 3,
+      "b": null
+    }
+  },
+  {
+    "i": 3,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/items/2",
+      "path": "$.items[id=5]",
+      "node": 8
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"id\":5,\"n\":\"e\"}"
+    },
+    "size": {
+      "a": null,
+      "b": 3
+    }
+  }
+]

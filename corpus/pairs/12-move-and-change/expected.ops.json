@@ -1,0 +1,54 @@
+[
+  {
+    "i": 0,
+    "kind": "move",
+    "a": {
+      "ptr": "/3",
+      "path": "$[3]",
+      "node": 4
+    },
+    "b": {
+      "ptr": "/0",
+      "path": "$[0]",
+      "node": 1
+    },
+    "from": 3,
+    "to": 0,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"q\"",
+      "b": "\"q\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": {
+      "ptr": "/0",
+      "path": "$[0]",
+      "node": 1
+    },
+    "b": {
+      "ptr": "/1",
+      "path": "$[1]",
+      "node": 2
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "1",
+      "b": "2"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

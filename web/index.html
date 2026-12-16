@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- route-head -->
+    <!-- include:page-head -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "JSON Parity",
+        "url": "https://jsonparity.com/",
+        "description": "A free, private, client-side JSON diff. Compares two JSON documents semantically in your browser; nothing is uploaded.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (modern browser)",
+        "browserRequirements": "Requires JavaScript and WebAssembly. Chrome or Edge 119+, Firefox 120+, Safari 17+.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- The tool route `/` (SPEC §15.1). The app renders into #app and
+         replaces its contents. Until then, and with JavaScript off, #app
+         holds the wordmark, the navbar and a one-line intro; the intro is
+         hidden while scripting is on, so nothing shifts. -->
+    <div id="app">
+      <header class="site-header">
+        <h1 class="wordmark"><a class="home-link" href="/" aria-current="page" title="Back to compare"><svg class="logo" viewBox="0 0 128 128" width="28" height="28" aria-hidden="true" focusable="false"><rect class="background" width="128" height="128" rx="27" /><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="brace" stroke-width="8"><path d="M40 30 C29 30 29 39 29 48 V51 C29 59 25 64 19 64 C25 64 29 69 29 77 V80 C29 89 29 98 40 98" /><path d="M88 30 C99 30 99 39 99 48 V51 C99 59 103 64 109 64 C103 64 99 69 99 77 V80 C99 89 99 98 88 98" /></g><g stroke-width="9"><path class="added" d="M52 45 H76" /><path class="changed" d="M52 64 H76" /><path class="removed" d="M52 83 H76" /></g></g></svg>JSON Parity</a></h1>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/how-it-works">How it works</a>
+        </nav>
+      </header>
+      <p class="intro">
+        Compare and diff JSON privately in your browser: a free, client-side JSON diff that ignores key order,
+        compares numbers by value and matches array items by content or by key. Nothing is uploaded.
+      </p>
+      <noscript>
+        <p class="noscript">
+          JSON Parity needs JavaScript to compare documents. Read <a href="/how-it-works">how it works</a>, the
+          <a href="/faq">FAQ</a> or the <a href="/privacy">privacy</a> details.
+        </p>
+      </noscript>
+    </div>
+    <!-- include:footer -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

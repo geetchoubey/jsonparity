@@ -1,0 +1,30 @@
+[
+  {
+    "code": "W004",
+    "severity": "warning",
+    "doc": "A",
+    "message": "Duplicate array key '[id=1]' at positions 0, 1; the later items are matched by content",
+    "offset": 16,
+    "line": 1,
+    "col": 17,
+    "related": {
+      "offset": 1,
+      "line": 1,
+      "col": 2
+    }
+  },
+  {
+    "code": "W004",
+    "severity": "warning",
+    "doc": "B",
+    "message": "Duplicate array key '[id=1]' at positions 0, 2; the later items are matched by content",
+    "offset": 25,
+    "line": 1,
+    "col": 26,
+    "related": {
+      "offset": 1,
+      "line": 1,
+      "col": 2
+    }
+  }
+]

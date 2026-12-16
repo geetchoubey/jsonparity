@@ -1,0 +1,33 @@
+# Rust
+/target/
+**/target/
+crates/core/fuzz/artifacts/
+crates/core/fuzz/corpus/
+crates/core/fuzz/coverage/
+
+# Benchmark data (fetched by scripts/fetch-bench-data.sh, never vendored)
+/bench-data/
+
+# Web
+node_modules/
+dist/
+web/src/**/generated/
+web/src/**/*.wasm
+web/test-results/
+web/playwright-report/
+web/bench-results/
+*.tsbuildinfo
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local settings
+.env
+.env.*
+
+# Local agent worktrees and tool settings
+.claude/
+.wrangler/

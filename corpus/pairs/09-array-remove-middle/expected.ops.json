@@ -1,0 +1,46 @@
+[
+  {
+    "i": 0,
+    "kind": "remove",
+    "a": {
+      "ptr": "/1",
+      "path": "$[1]",
+      "node": 2
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": null,
+    "preview": {
+      "a": "2",
+      "b": null
+    },
+    "size": {
+      "a": 1,
+      "b": null
+    }
+  },
+  {
+    "i": 1,
+    "kind": "remove",
+    "a": {
+      "ptr": "/2",
+      "path": "$[2]",
+      "node": 3
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": null,
+    "preview": {
+      "a": "3",
+      "b": null
+    },
+    "size": {
+      "a": 1,
+      "b": null
+    }
+  }
+]

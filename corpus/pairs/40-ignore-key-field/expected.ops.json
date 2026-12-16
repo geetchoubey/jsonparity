@@ -1,0 +1,54 @@
+[
+  {
+    "i": 0,
+    "kind": "move",
+    "a": {
+      "ptr": "/items/0",
+      "path": "$.items[id=1]",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/items/1",
+      "path": "$.items[id=1]",
+      "node": 5
+    },
+    "from": 0,
+    "to": 1,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"id\":1,\"v\":\"a\"}",
+      "b": "{\"id\":1,\"v\":\"c\"}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": {
+      "ptr": "/items/0/v",
+      "path": "$.items[id=1].v",
+      "node": 4
+    },
+    "b": {
+      "ptr": "/items/1/v",
+      "path": "$.items[id=1].v",
+      "node": 7
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"a\"",
+      "b": "\"c\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

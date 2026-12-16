@@ -1,0 +1,80 @@
+[
+  {
+    "i": 0,
+    "kind": "replace",
+    "a": {
+      "ptr": "/v",
+      "path": "$.v",
+      "node": 1
+    },
+    "b": {
+      "ptr": "/v",
+      "path": "$.v",
+      "node": 1
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "string",
+    "preview": {
+      "a": "1",
+      "b": "\"1\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "replace",
+    "a": {
+      "ptr": "/w",
+      "path": "$.w",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/w",
+      "path": "$.w",
+      "node": 2
+    },
+    "from": null,
+    "to": null,
+    "kindA": "array",
+    "kindB": "object",
+    "preview": {
+      "a": "[1]",
+      "b": "{\"0\":1}"
+    },
+    "size": {
+      "a": 2,
+      "b": 2
+    }
+  },
+  {
+    "i": 2,
+    "kind": "change",
+    "a": {
+      "ptr": "/t",
+      "path": "$.t",
+      "node": 4
+    },
+    "b": {
+      "ptr": "/t",
+      "path": "$.t",
+      "node": 4
+    },
+    "from": null,
+    "to": null,
+    "kindA": "boolean",
+    "kindB": "boolean",
+    "preview": {
+      "a": "true",
+      "b": "false"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

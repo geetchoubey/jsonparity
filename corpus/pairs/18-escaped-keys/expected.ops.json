@@ -1,0 +1,54 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/x~1y~0z",
+      "path": "$[\"x/y~z\"]",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/x~1y~0z",
+      "path": "$[\"x/y~z\"]",
+      "node": 2
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "2",
+      "b": "5"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "replace",
+    "a": {
+      "ptr": "/sp ace",
+      "path": "$[\"sp ace\"]",
+      "node": 3
+    },
+    "b": {
+      "ptr": "/sp ace",
+      "path": "$[\"sp ace\"]",
+      "node": 3
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "array",
+    "preview": {
+      "a": "3",
+      "b": "[3]"
+    },
+    "size": {
+      "a": 1,
+      "b": 2
+    }
+  }
+]

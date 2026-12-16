@@ -1,0 +1,120 @@
+[
+  {
+    "i": 0,
+    "kind": "remove",
+    "a": {
+      "ptr": "/rows/2",
+      "path": "$.rows[type=\"a\",id=2]",
+      "node": 10
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "object",
+    "kindB": null,
+    "preview": {
+      "a": "{\"type\":\"a\",\"id\":2,\"v\":3}",
+      "b": null
+    },
+    "size": {
+      "a": 4,
+      "b": null
+    }
+  },
+  {
+    "i": 1,
+    "kind": "move",
+    "a": {
+      "ptr": "/rows/0",
+      "path": "$.rows[type=\"a\",id=1]",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/rows/1",
+      "path": "$.rows[type=\"a\",id=1]",
+      "node": 6
+    },
+    "from": 0,
+    "to": 1,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"type\":\"a\",\"id\":1,\"v\":1}",
+      "b": "{\"type\":\"a\",\"id\":1,\"v\":9}"
+    },
+    "size": {
+      "a": 4,
+      "b": 4
+    }
+  },
+  {
+    "i": 2,
+    "kind": "change",
+    "a": {
+      "ptr": "/rows/0/v",
+      "path": "$.rows[type=\"a\",id=1].v",
+      "node": 5
+    },
+    "b": {
+      "ptr": "/rows/1/v",
+      "path": "$.rows[type=\"a\",id=1].v",
+      "node": 9
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "1",
+      "b": "9"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 3,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/rows/2",
+      "path": "$.rows[type=\"a\",id=3]",
+      "node": 10
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"type\":\"a\",\"id\":3,\"v\":3}"
+    },
+    "size": {
+      "a": null,
+      "b": 4
+    }
+  },
+  {
+    "i": 4,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/rows/3",
+      "path": "$.rows[3]",
+      "node": 14
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"type\":\"a\"}"
+    },
+    "size": {
+      "a": null,
+      "b": 2
+    }
+  }
+]

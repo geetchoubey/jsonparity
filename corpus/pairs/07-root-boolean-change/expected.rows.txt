@@ -1,0 +1,5 @@
+# initial (1 rows)
+   1 ~true │    1 ~false  op#0
+
+# expand all (1 rows)
+   1 ~true │    1 ~false  op#0

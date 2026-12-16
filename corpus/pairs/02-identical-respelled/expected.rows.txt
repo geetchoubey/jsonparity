@@ -1,0 +1,11 @@
+# initial (1 rows)
+   1  { … 7 unchanged lines } │    1  { … 7 unchanged lines }  fold#0 ▸ { … 7 unchanged lines } (7/7)
+
+# expand all (7 rows)
+   1  {             │    1  {
+   2    "a": 1,     │    6    "a": 100e-2
+   3    "b": [      │    2    "b": [
+   4      1.0,      │    3      1,
+   5      "x\u0041" │    4      "xA"
+   6    ]           │    5    ],
+   7  }             │    7  }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- route-head -->
+    <!-- include:page-head -->
+  </head>
+  <body>
+    <!-- The /how-it-works route (SPEC §15.1, §19.1): the route's full content for
+         crawlers and readers without JavaScript; the app boots on this
+         route and takes over (in-app navigation keeps the inputs). -->
+    <div id="app">
+      <!-- include:page-header current=/how-it-works -->
+      <main id="route-view" class="route-view">
+        <!-- include:how-it-works -->
+      </main>
+    </div>
+    <!-- include:footer -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

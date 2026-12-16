@@ -1,0 +1,46 @@
+[
+  {
+    "i": 0,
+    "kind": "remove",
+    "a": {
+      "ptr": "/0",
+      "path": "$[0]",
+      "node": 1
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "object",
+    "kindB": null,
+    "preview": {
+      "a": "{\"id\":1,\"v\":\"x\"}",
+      "b": null
+    },
+    "size": {
+      "a": 3,
+      "b": null
+    }
+  },
+  {
+    "i": 1,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/2",
+      "path": "$[2]",
+      "node": 5
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"id\":1,\"v\":\"y\"}"
+    },
+    "size": {
+      "a": null,
+      "b": 3
+    }
+  }
+]

@@ -1,0 +1,22 @@
+# initial (5 rows)
+   1  [                          │    1  [
+  10 >  { … 4 unchanged lines }  │    2 >  { … 4 unchanged lines },  op#0  fold#0 ▸ { … 4 unchanged lines } (4/4)  [moved to [0] | moved from [2]]
+   2    { … 4 unchanged lines }, │    6    { … 4 unchanged lines },  fold#1 ▸ { … 4 unchanged lines } (4/4)
+   6    { … 4 unchanged lines }, │   10    { … 4 unchanged lines }  fold#2 ▸ { … 4 unchanged lines } (4/4)
+  14  ]                          │   14  ]
+
+# expand all (14 rows)
+   1  [            │    1  [
+  10 >  {          │    2 >  {  op#0  [moved to [0] | moved from [2]]
+  11      "id": 3, │    3      "id": 3,
+  12      "v": "c" │    4      "v": "c"
+  13    }          │    5    },
+   2    {          │    6    {
+   3      "id": 1, │    7      "id": 1,
+   4      "v": "a" │    8      "v": "a"
+   5    },         │    9    },
+   6    {          │   10    {
+   7      "id": 2, │   11      "id": 2,
+   8      "v": "b" │   12      "v": "b"
+   9    },         │   13    }
+  14  ]            │   14  ]

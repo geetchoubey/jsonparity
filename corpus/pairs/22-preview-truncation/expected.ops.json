@@ -1,0 +1,28 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/s",
+      "path": "$.s",
+      "node": 1
+    },
+    "b": {
+      "ptr": "/s",
+      "path": "$.s",
+      "node": 1
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+      "b": "\"y\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

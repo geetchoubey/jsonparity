@@ -1,0 +1,28 @@
+[
+  {
+    "i": 0,
+    "kind": "move",
+    "a": {
+      "ptr": "/0",
+      "path": "$[0]",
+      "node": 1
+    },
+    "b": {
+      "ptr": "/3",
+      "path": "$[3]",
+      "node": 4
+    },
+    "from": 0,
+    "to": 3,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"a\"",
+      "b": "\"a\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

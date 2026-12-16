@@ -1,0 +1,1 @@
+{"arrayKeys": [{"path": "$.rows", "key": {"type": "composite", "fields": ["type", "id"]}}]}

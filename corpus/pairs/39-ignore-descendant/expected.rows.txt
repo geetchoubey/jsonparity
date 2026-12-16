@@ -1,0 +1,37 @@
+# initial (11 rows)
+   1  {                             │    1  {
+   2    "items": [                  │    2    "items": [
+   3      { … 10 unchanged lines }, │    3      { … 10 unchanged lines },  fold#0 ▸ { … 10 unchanged lines } (10/10)
+  13      { … 4 unchanged lines }   │   13      { … 3 unchanged lines },  fold#1 ▸ { … 4 unchanged lines } (4/3)
+                                    │   16 +    {  op#0
+                                    │   17 +      "id": 3,
+                                    │   18 /      "updatedAt": 9
+                                    │   19 +    }
+  17    ],                          │   20    ],
+  18 /  "updatedAt": 0              │   21 /  "updatedAt": 6
+  19  }                             │   22  }
+
+# expand all (23 rows)
+   1  {                        │    1  {
+   2    "items": [             │    2    "items": [
+   3      {                    │    3      {
+   4        "id": 1,           │    4        "id": 1,
+   5 /      "updatedAt": 1,    │    5 /      "updatedAt": 7,
+   6        "tags": [          │    6        "tags": [
+   7          {                │    7          {
+   8            "t": "a",      │    8            "t": "a",
+   9 /          "updatedAt": 2 │    9 /          "updatedAt": 8
+  10          }                │   10          }
+  11        ]                  │   11        ]
+  12      },                   │   12      },
+  13      {                    │   13      {
+  14        "id": 2,           │   14        "id": 2
+  15 /      "updatedAt": 3     │
+  16      }                    │   15      },
+                               │   16 +    {  op#0
+                               │   17 +      "id": 3,
+                               │   18 /      "updatedAt": 9
+                               │   19 +    }
+  17    ],                     │   20    ],
+  18 /  "updatedAt": 0         │   21 /  "updatedAt": 6
+  19  }                        │   22  }

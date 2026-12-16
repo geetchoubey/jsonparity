@@ -1,0 +1,184 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/1/v",
+      "path": "$[k=\"1\"].v",
+      "node": 6
+    },
+    "b": {
+      "ptr": "/0/v",
+      "path": "$[k=\"1\"].v",
+      "node": 3
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": {
+      "ptr": "/2/v",
+      "path": "$[k=true].v",
+      "node": 9
+    },
+    "b": {
+      "ptr": "/1/v",
+      "path": "$[k=true].v",
+      "node": 6
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 2,
+    "kind": "change",
+    "a": {
+      "ptr": "/3/v",
+      "path": "$[k=null].v",
+      "node": 12
+    },
+    "b": {
+      "ptr": "/2/v",
+      "path": "$[k=null].v",
+      "node": 9
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 3,
+    "kind": "change",
+    "a": {
+      "ptr": "/4/v",
+      "path": "$[k={\"a\":1}].v",
+      "node": 16
+    },
+    "b": {
+      "ptr": "/3/v",
+      "path": "$[k={\"a\":1.0}].v",
+      "node": 13
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 4,
+    "kind": "change",
+    "a": {
+      "ptr": "/5/v",
+      "path": "$[k=[1,2]].v",
+      "node": 21
+    },
+    "b": {
+      "ptr": "/4/v",
+      "path": "$[k=[1,2]].v",
+      "node": 18
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 5,
+    "kind": "move",
+    "a": {
+      "ptr": "/0",
+      "path": "$[k=1]",
+      "node": 1
+    },
+    "b": {
+      "ptr": "/5",
+      "path": "$[k=1.0]",
+      "node": 19
+    },
+    "from": 0,
+    "to": 5,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"k\":1,\"v\":0}",
+      "b": "{\"k\":1.0,\"v\":1}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 6,
+    "kind": "change",
+    "a": {
+      "ptr": "/0/v",
+      "path": "$[k=1].v",
+      "node": 3
+    },
+    "b": {
+      "ptr": "/5/v",
+      "path": "$[k=1.0].v",
+      "node": 21
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "0",
+      "b": "1"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

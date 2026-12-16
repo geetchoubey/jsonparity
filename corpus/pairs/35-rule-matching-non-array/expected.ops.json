@@ -1,0 +1,72 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/meta/v",
+      "path": "$.meta.v",
+      "node": 3
+    },
+    "b": {
+      "ptr": "/meta/v",
+      "path": "$.meta.v",
+      "node": 3
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "1",
+      "b": "2"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "remove",
+    "a": {
+      "ptr": "/list/0",
+      "path": "$.list[id=1]",
+      "node": 5
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "object",
+    "kindB": null,
+    "preview": {
+      "a": "{\"id\":1,\"v\":1}",
+      "b": null
+    },
+    "size": {
+      "a": 3,
+      "b": null
+    }
+  },
+  {
+    "i": 2,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/list/0",
+      "path": "$.list[id=3]",
+      "node": 5
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"id\":3,\"v\":1}"
+    },
+    "size": {
+      "a": null,
+      "b": 3
+    }
+  }
+]

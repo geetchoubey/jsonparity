@@ -1,0 +1,306 @@
+<!-- The /how-it-works route (SPEC §19.1), authored once: included into
+     how-it-works.html at build time (readable without JavaScript) and
+     imported by the app (src/content.ts) for in-app navigation. Every
+     example's result is what the engine reports. -->
+<article class="doc">
+  <header class="doc-head">
+    <h1>How JSON Parity compares</h1>
+    <p class="lede">
+      JSON Parity compares two JSON documents by meaning, not by text. It parses both and reports only the
+      differences in the data, so reformatting, reordered keys or respelled numbers never show up as changes.
+    </p>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#matching">Matching values</a></li>
+      <li><a href="#arrays">Arrays</a></li>
+      <li><a href="#tolerance">Numbers and tolerance</a></li>
+      <li><a href="#output">Output and export</a></li>
+      <li><a href="#limits">Limits</a></li>
+    </ol>
+  </nav>
+
+  <section id="matching" class="doc-section" aria-labelledby="matching-title">
+    <h2 id="matching-title">Matching values</h2>
+
+    <div class="rule">
+      <h3>Key order doesn't matter</h3>
+      <p>Object members are matched by key, wherever they are written.</p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"a": 1, "b": 2}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"b": 2, "a": 1}</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-same" aria-hidden="true">=</span> No changes</p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Numbers are compared by value</h3>
+      <p>
+        <code>100</code>, <code>1e2</code> and <code>100.0</code> are the same number. Numbers are compared from
+        their digits, never through floating point, so large integers stay exact.
+      </p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"n": 9007199254740993}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"n": 9007199254740992}</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-change" aria-hidden="true">~</span> changed <code>$.n</code></p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Strings are compared after decoding escapes</h3>
+      <p>What counts is the text a string stands for, not how it was escaped.</p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"s": "caf\u00e9"}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"s": "café"}</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-same" aria-hidden="true">=</span> No changes</p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Types matter</h3>
+      <p>
+        Values of different kinds are never equal: <code>1</code> is not <code>"1"</code>, <code>null</code> is
+        not <code>false</code>. A change of type is a <em>replace</em>, shown apart from a change of value.
+      </p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"v": 1}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"v": "1"}</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-replace" aria-hidden="true">⇄</span> replaced <code>$.v</code></p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>A renamed key is a removal and an addition</h3>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"name": "Ann"}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"fullName": "Ann"}</code></pre></figure>
+        <p class="ex-result">
+          <span class="mark mark-remove" aria-hidden="true">−</span> removed <code>$.name</code>,
+          <span class="mark mark-add" aria-hidden="true">+</span> added <code>$.fullName</code>
+        </p>
+      </div>
+    </div>
+
+    <aside class="callout">
+      <p>
+        <strong>Duplicate keys.</strong> When an object repeats a key, the last occurrence wins, as in
+        JavaScript's <code>JSON.parse</code>: <code>{"a": 1, "a": 2}</code> equals <code>{"a": 2}</code>. The
+        earlier member is shown greyed out with a <code>W002</code> warning and is left out of the comparison and
+        the export.
+      </p>
+    </aside>
+  </section>
+
+  <section id="arrays" class="doc-section" aria-labelledby="arrays-title">
+    <h2 id="arrays-title">Arrays</h2>
+
+    <div class="rule">
+      <h3>Items are matched by content</h3>
+      <p>
+        Unchanged items at both ends are paired first, then the rest are aligned with a longest-common-subsequence
+        diff (Myers, with a faster fallback for very large arrays). One inserted item is one addition, not a
+        change to every item after it.
+      </p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>[1, 2, 3]</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>[0, 1, 2, 3]</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-add" aria-hidden="true">+</span> added <code>$[0]</code></p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Reordered items are moves</h3>
+      <p>
+        An item found on both sides in a different order is a <em>move</em>, not a removal plus an addition. An item
+        that only shifted because others were inserted or removed is not a move.
+      </p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>["a", "b", "c"]</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>["c", "a", "b"]</code></pre></figure>
+        <p class="ex-result">
+          <span class="mark mark-move" aria-hidden="true">↕</span> moved <code>"c"</code> from <code>[2]</code> to
+          <code>[0]</code>
+        </p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Edited items are compared inside</h3>
+      <p>Items removed and added at the same spot are paired in order, so an edit shows the field that changed.</p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>[{"id": 1, "v": "x"}]</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>[{"id": 1, "v": "y"}]</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-change" aria-hidden="true">~</span> changed <code>$[0].v</code></p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Or by a key field</h3>
+      <p>
+        For lists of records, add an <strong>array key rule</strong>: a path and the field that identifies an item.
+        Items are paired by that key wherever they are, and named by it. The same documents compared by content and
+        with the rule <code>$</code> keyed by <code>id</code>:
+      </p>
+      <div class="example">
+        <figure>
+          <figcaption>Original</figcaption>
+          <pre><code>[{"id": 1, "n": "Ann"},
+ {"id": 2, "n": "Bob"}]</code></pre>
+        </figure>
+        <figure>
+          <figcaption>Modified</figcaption>
+          <pre><code>[{"id": 2, "n": "Bob"},
+ {"id": 1, "n": "Annie"}]</code></pre>
+        </figure>
+        <p class="ex-result">
+          By content: <span class="mark mark-remove" aria-hidden="true">−</span> removed <code>$[0]</code>,
+          <span class="mark mark-add" aria-hidden="true">+</span> added <code>$[1]</code><br />
+          By <code>id</code>: <span class="mark mark-move" aria-hidden="true">↕</span> moved <code>$[id=1]</code>,
+          <span class="mark mark-change" aria-hidden="true">~</span> changed <code>$[id=1].n</code>
+        </p>
+      </div>
+      <dl class="defs">
+        <dt>Field</dt>
+        <dd>One field, such as <code>id</code>.</dd>
+        <dt>Composite</dt>
+        <dd>
+          2–8 fields that identify an item together, such as <code>warehouse, sku</code>, shown as
+          <code>[warehouse="AMS",sku="KB-101"]</code>.
+        </dd>
+        <dt>FirstOf</dt>
+        <dd>
+          2–8 fields, of which each item uses the first it has, such as <code>id, _id, uuid</code> for records from
+          different systems. The path shows the field used.
+        </dd>
+      </dl>
+      <p>
+        Paths are patterns: <code>$.items</code>, <code>$.data[*].children</code> (under every item of
+        <code>data</code>) or <code>$..lineItems</code> (at any depth). The first matching rule wins.
+      </p>
+    </div>
+
+    <aside class="callout">
+      <p>
+        <strong>Mixed arrays work.</strong> Items without the key field, and scalars, fall back to matching by
+        content. If two items on one side share a key, the later one is matched by content and a
+        <code>W004</code> warning names the duplicate. JSON Parity suggests a rule when most items of an array are
+        objects with a unique <code>id</code>, <code>_id</code>, <code>uuid</code> or <code>key</code>; a suggestion
+        is never applied without a click.
+      </p>
+    </aside>
+  </section>
+
+  <section id="tolerance" class="doc-section" aria-labelledby="tolerance-title">
+    <h2 id="tolerance-title">Numbers and tolerance</h2>
+    <p>Floating-point noise can be ignored with a tolerance ε, absolute or relative.</p>
+
+    <div class="rule">
+      <h3>Absolute: equal when <code>|a − b| ≤ ε</code></h3>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"t": 21.43, "co2": 612}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"t": 21.46, "co2": 618}</code></pre></figure>
+        <p class="ex-result">
+          With ε = 0.05: <span class="mark mark-change" aria-hidden="true">~</span> changed <code>$.co2</code> only
+        </p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Relative: equal when <code>|a − b| ≤ ε × max(|a|, |b|)</code></h3>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"price": 19.99, "qty": 42}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"price": 19.999, "qty": 40}</code></pre></figure>
+        <p class="ex-result">
+          With ε = 0.001 (0.1%): <span class="mark mark-change" aria-hidden="true">~</span> changed <code>$.qty</code>
+          only
+        </p>
+      </div>
+    </div>
+
+    <aside class="callout">
+      <p>
+        <strong>Tolerance only compares numbers that are already paired.</strong> It never changes how array items
+        are matched or what counts as the same key. When every difference is within it, the result says
+        "Equivalent under current options".
+      </p>
+    </aside>
+  </section>
+
+  <section id="output" class="doc-section" aria-labelledby="output-title">
+    <h2 id="output-title">Output and export</h2>
+
+    <div class="rule">
+      <h3>Whole subtrees count once</h3>
+      <p>An added, removed or replaced object or array is one change, not one per value inside it.</p>
+      <div class="example">
+        <figure><figcaption>Original</figcaption><pre><code>{"a": 1}</code></pre></figure>
+        <figure><figcaption>Modified</figcaption><pre><code>{"a": 1,
+ "user": {"id": 7, "tags": ["x", "y"]}}</code></pre></figure>
+        <p class="ex-result"><span class="mark mark-add" aria-hidden="true">+</span> added <code>$.user</code></p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <h3>Reading the results</h3>
+      <p>
+        Both documents are pretty-printed in aligned rows, with unchanged parts folded. Every change has a symbol as
+        well as a color:
+      </p>
+      <ul class="legend">
+        <li><span class="mark mark-add" aria-hidden="true">+</span> added</li>
+        <li><span class="mark mark-remove" aria-hidden="true">−</span> removed</li>
+        <li><span class="mark mark-change" aria-hidden="true">~</span> changed</li>
+        <li><span class="mark mark-replace" aria-hidden="true">⇄</span> replaced</li>
+        <li><span class="mark mark-move" aria-hidden="true">↕</span> moved</li>
+      </ul>
+      <p>
+        The list of changes filters by kind, and <kbd>n</kbd> / <kbd>p</kbd> step through them. Sort keys lists
+        members alphabetically on both sides; it changes only the display.
+      </p>
+    </div>
+
+    <div class="rule">
+      <h3>Export as JSON Patch</h3>
+      <p>
+        Download or copy the differences as a JSON Patch (RFC 6902) of <code>add</code>, <code>remove</code>,
+        <code>replace</code> and <code>move</code> operations, or copy a plain-text summary. With tolerance off,
+        applying the patch to the original gives the modified document; with tolerance on, it leaves out the
+        differences within tolerance.
+      </p>
+    </div>
+  </section>
+
+  <section id="limits" class="doc-section" aria-labelledby="limits-title">
+    <h2 id="limits-title">Limits</h2>
+    <ul class="facts">
+      <li>
+        <strong>Large files:</strong> read as streams and parsed in small steps in a background worker, so documents
+        of hundreds of megabytes stay responsive. Unchanged parts are skipped by their hashes, so the time a diff
+        takes depends on how much changed. The practical limit is your browser's memory.
+      </li>
+      <li>
+        <strong>Input:</strong> strict JSON (RFC 8259) in UTF-8 or UTF-16. Comments and trailing commas are errors,
+        reported with line and column.
+      </li>
+      <li><strong>Rules:</strong> up to 64 array key rules; Composite and FirstOf take 2–8 fields.</li>
+      <li>
+        <strong>Display:</strong> strings longer than 2,000 characters are cut, with their full text a click away;
+        the list shows the first 100,000 changes, and the export always includes all of them.
+      </li>
+    </ul>
+  </section>
+
+  <section id="try" class="doc-section" aria-labelledby="try-title">
+    <h2 id="try-title">Try it</h2>
+    <p>
+      Open the tool and choose <strong>Try it out</strong>. Three examples load with their options set:
+      <em>Store settings</em> (a key rule, a move, a replace and a shadowed key), <em>Inventory / orders</em>
+      (Composite, FirstOf and <code>$..lineItems</code> rules with a 0.1% relative tolerance) and
+      <em>Telemetry / sensor readings</em> (an absolute tolerance of 0.05 that hides sensor noise, and a mixed
+      array).
+    </p>
+    <p class="cta"><a class="open-app" href="/">Open JSON Parity</a></p>
+  </section>
+</article>

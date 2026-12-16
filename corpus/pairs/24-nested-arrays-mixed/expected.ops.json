@@ -1,0 +1,50 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/m/0/1",
+      "path": "$.m[0][1]",
+      "node": 4
+    },
+    "b": {
+      "ptr": "/m/0/1",
+      "path": "$.m[0][1]",
+      "node": 4
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "2",
+      "b": "3"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 1,
+    "kind": "remove",
+    "a": {
+      "ptr": "/m/3",
+      "path": "$.m[3]",
+      "node": 8
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "null",
+    "kindB": null,
+    "preview": {
+      "a": "null",
+      "b": null
+    },
+    "size": {
+      "a": 1,
+      "b": null
+    }
+  }
+]

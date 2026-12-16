@@ -1,0 +1,28 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/y",
+      "path": "$.y",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/y",
+      "path": "$.y",
+      "node": 2
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "2",
+      "b": "2.5"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

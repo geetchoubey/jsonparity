@@ -1,0 +1,93 @@
+<!-- The /faq route (SPEC §19.1), authored once: included into faq.html at
+     build time and imported by the app (src/content.ts). Each <details> is
+     one question; the build derives the FAQPage JSON-LD from them. -->
+<article class="doc">
+  <header class="doc-head">
+    <h1>Frequently asked questions</h1>
+    <p class="lede">Short answers about privacy, what JSON Parity compares, and how.</p>
+  </header>
+  <div class="faq-list">
+    <details>
+      <summary>Is my JSON uploaded anywhere?</summary>
+      <p>
+        No. Comparing happens entirely in your browser, and the page is not allowed to make network requests after it
+        has loaded: its Content Security Policy blocks them. You can check this in the Network tab of your browser's
+        developer tools. Even the diagnostic report for bug reports (Shortcuts → Copy diagnostic report…) is built on
+        the page from counters and codes, never contains your documents, and is only copied when you click Copy. See
+        <a href="/privacy">Privacy</a> for details.
+      </p>
+    </details>
+    <details>
+      <summary>Can it compare large JSON files?</summary>
+      <p>
+        Yes. Files of hundreds of megabytes are read as streams and parsed in a background worker, so the page stays
+        responsive. Identical parts are skipped by their hashes, so the time a diff takes depends on how much changed.
+        The practical limit is your browser's memory.
+      </p>
+    </details>
+    <details>
+      <summary>Does it work offline?</summary>
+      <p>
+        Yes. After your first visit, a service worker keeps the app's own files in your browser, so JSON Parity opens
+        and compares without a connection. Your inputs are never cached. Browsers that support it can also install it
+        as an app.
+      </p>
+    </details>
+    <details>
+      <summary>Does key order matter?</summary>
+      <p>
+        No. Objects with the same keys and values are equal whatever order the keys are written in. A renamed key
+        shows as one removal and one addition.
+      </p>
+    </details>
+    <details>
+      <summary>How are arrays compared?</summary>
+      <p>
+        By content by default: matching items are paired, and items that changed position are shown as moves. With an
+        array key rule, items are paired by a key field such as <code>id</code>, by several fields together
+        (Composite) or by the first of several fields that an item has (FirstOf), which suits lists of records. Rule
+        paths can use <code>[*]</code> and <code>..</code>, as in <code>$..lineItems</code>. See
+        <a href="/how-it-works#arrays">how arrays are matched</a>.
+      </p>
+    </details>
+    <details>
+      <summary>Can it ignore small differences between numbers?</summary>
+      <p>
+        Yes. Turn on number tolerance: absolute (equal when the difference is at most ε) or relative (at most ε times
+        the larger of the two values, so ε = 0.001 is 0.1%). Numbers are always compared by value, so
+        <code>1e2</code> and <code>100.0</code> are equal even with tolerance off.
+      </p>
+    </details>
+    <details>
+      <summary>Why is a change shown as “replaced”?</summary>
+      <p>
+        Because the value changed its type, for example from the number <code>3</code> to the string
+        <code>"3.1"</code>, or from <code>null</code> to an object. Values of different types are never equal, and a
+        replace is shown apart from ordinary changes of value.
+      </p>
+    </details>
+    <details>
+      <summary>What happens with duplicate keys?</summary>
+      <p>
+        The last occurrence of a key wins, as with JavaScript's <code>JSON.parse</code>. Earlier ones are shown greyed
+        out with a W002 warning and are left out of the comparison.
+      </p>
+    </details>
+    <details>
+      <summary>Which JSON does it accept?</summary>
+      <p>
+        Strict JSON (RFC 8259) in UTF-8 or UTF-16. Comments and trailing commas are reported as errors with the line
+        and column.
+      </p>
+    </details>
+    <details>
+      <summary>Can I export the differences?</summary>
+      <p>Yes: download or copy them as a JSON Patch (RFC 6902), or copy a plain-text summary.</p>
+    </details>
+    <details>
+      <summary>Is JSON Parity free?</summary>
+      <p>Yes. It is free to use with no account, and its source code is open (MIT license).</p>
+    </details>
+  </div>
+  <p class="cta"><a class="open-app" href="/">Open JSON Parity</a></p>
+</article>

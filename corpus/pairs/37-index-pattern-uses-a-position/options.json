@@ -1,0 +1,1 @@
+{"arrayKeys": [{"path": "$", "key": {"type": "field", "fields": ["id"]}}, {"path": "$[1].tags", "key": {"type": "field", "fields": ["t"]}}]}

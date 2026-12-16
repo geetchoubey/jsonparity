@@ -1,0 +1,32 @@
+[package]
+name = "jsonparity-core-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+jsonparity-core = { path = ".." }
+serde_json = { version = "1.0.157", features = ["arbitrary_precision"] }
+
+# Not a member of the main workspace (it needs nightly and libFuzzer).
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "tokenize"
+path = "fuzz_targets/tokenize.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "diff"
+path = "fuzz_targets/diff.rs"
+test = false
+doc = false
+bench = false

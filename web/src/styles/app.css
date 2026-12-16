@@ -1,0 +1,2077 @@
+/* JSON Parity styles (SPEC §15.6): system fonts only, the theme (System
+   follows prefers-color-scheme; Light or Dark set data-theme on <html>),
+   reduced motion respected. Served as a file, so
+   `style-src 'self'` holds (SPEC §19). */
+
+:root {
+  color-scheme: light dark;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --row-h: 20px;
+
+  --bg: #ffffff;
+  --bg-alt: #f5f6f8;
+  --bg-input: #ffffff;
+  --bg-gutter: #f3f4f6;
+  --fg: #1b1f24;
+  --fg-muted: #57606a;
+  --border: #d0d7de;
+  --accent: #0b5cad;
+  --accent-fg: #ffffff;
+  --focus: #0969da;
+  --selection: #b6d6fd;
+  --danger: #b42318;
+  --danger-bg: #fde2e1;
+  --danger-bg-soft: #fff3f2;
+  --warn-fg: #7a4d00;
+  --warn-bg: #fff4d6;
+
+  --add-fg: #116329;
+  --add-bg: #dafbe1;
+  --remove-fg: #a40e26;
+  --remove-bg: #ffebe9;
+  --change-fg: #7d4e00;
+  --change-bg: #fff8c5;
+  --replace-fg: #6639ba;
+  --replace-bg: #f3e8ff;
+  --move-fg: #0a4f8f;
+  --move-bg: #ddf4ff;
+  --shadowed-fg: #6e7781;
+  --ignored-fg: #656d76;
+  --filler-bg: #eef0f3;
+  --highlight: #ffd33d;
+  --tip-bg: #1b1f24;
+  --tip-fg: #ffffff;
+  --tip-border: #1b1f24;
+
+  /* The logo (public/icons/jsonparity.svg). */
+  --jp-background: #f1f5f9;
+  --jp-brace: #172334;
+  --jp-added: var(--add-fg);
+  --jp-changed: var(--change-fg);
+  --jp-removed: var(--remove-fg);
+}
+
+/* The dark palette, written twice (light-dark() is above the SPEC §22
+   browser minimums): for System when the OS prefers dark, and for Dark.
+   src/theme.test.ts checks both blocks hold the same declarations. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1216;
+    --bg-alt: #161b22;
+    --bg-input: #0d1117;
+    --bg-gutter: #161b22;
+    --fg: #e6edf3;
+    --fg-muted: #9da7b3;
+    --border: #3d444d;
+    --accent: #4493f8;
+    --accent-fg: #0d1117;
+    --focus: #58a6ff;
+    --selection: #264f78;
+    --danger: #ff7b72;
+    --danger-bg: #4c1d1d;
+    --danger-bg-soft: #2b1515;
+    --warn-fg: #e3b341;
+    --warn-bg: #3a2c05;
+
+    --add-fg: #7ee787;
+    --add-bg: #12361d;
+    --remove-fg: #ffa198;
+    --remove-bg: #49191c;
+    --change-fg: #e3b341;
+    --change-bg: #3a2e05;
+    --replace-fg: #d2a8ff;
+    --replace-bg: #2f1d4a;
+    --move-fg: #79c0ff;
+    --move-bg: #0f2c4a;
+    --shadowed-fg: #8b949e;
+    --ignored-fg: #8d96a0;
+    --filler-bg: #1b2028;
+    --highlight: #9e6a03;
+    --tip-bg: #e6edf3;
+    --tip-fg: #0d1117;
+    --tip-border: #e6edf3;
+
+    --jp-background: #111c2e;
+    --jp-brace: #f8fafc;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1216;
+  --bg-alt: #161b22;
+  --bg-input: #0d1117;
+  --bg-gutter: #161b22;
+  --fg: #e6edf3;
+  --fg-muted: #9da7b3;
+  --border: #3d444d;
+  --accent: #4493f8;
+  --accent-fg: #0d1117;
+  --focus: #58a6ff;
+  --selection: #264f78;
+  --danger: #ff7b72;
+  --danger-bg: #4c1d1d;
+  --danger-bg-soft: #2b1515;
+  --warn-fg: #e3b341;
+  --warn-bg: #3a2c05;
+
+  --add-fg: #7ee787;
+  --add-bg: #12361d;
+  --remove-fg: #ffa198;
+  --remove-bg: #49191c;
+  --change-fg: #e3b341;
+  --change-bg: #3a2e05;
+  --replace-fg: #d2a8ff;
+  --replace-bg: #2f1d4a;
+  --move-fg: #79c0ff;
+  --move-bg: #0f2c4a;
+  --shadowed-fg: #8b949e;
+  --ignored-fg: #8d96a0;
+  --filler-bg: #1b2028;
+  --highlight: #9e6a03;
+  --tip-bg: #e6edf3;
+  --tip-fg: #0d1117;
+  --tip-border: #e6edf3;
+
+  --jp-background: #111c2e;
+  --jp-brace: #f8fafc;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+button,
+input,
+select,
+summary {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+button,
+input[type='text'],
+select {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-alt);
+  padding: 3px 10px;
+  min-height: 28px;
+}
+
+input[type='text'] {
+  background: var(--bg-input);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  font-weight: 600;
+  padding: 4px 20px;
+}
+
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  background: var(--bg);
+  padding: 4px 8px;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ----- header -------------------------------------------------------------------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--add-fg);
+  background: var(--add-bg);
+  border-radius: 999px;
+  min-height: 24px;
+  padding: 2px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.icon {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.site-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* The app's header puts the theme menu first in the right-hand group, so its
+   menu (anchored right) always opens inside the viewport. */
+.app-header .theme-menu {
+  margin-left: auto;
+}
+
+.app-header .site-nav {
+  margin-left: 0;
+}
+
+main {
+  padding: 12px 16px 32px;
+}
+
+/* ----- inputs -------------------------------------------------------------------- */
+
+.inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 899px) {
+  .inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+  background: var(--bg-alt);
+}
+
+.panel.drag-over {
+  outline: 3px dashed var(--accent);
+  outline-offset: -3px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.panel-head h2 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 6px;
+}
+
+.panel-body {
+  height: 38vh;
+  min-height: 180px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-input);
+  position: relative;
+}
+
+.editor-wrap,
+.editor-host {
+  height: 100%;
+}
+
+.editor-host {
+  display: block;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  align-content: start;
+}
+
+.card-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-size,
+.card-status {
+  color: var(--fg-muted);
+}
+
+.card-progress {
+  width: 100%;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.status {
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--fg-muted);
+  min-height: 28px;
+  text-align: left;
+  border: none;
+  border-radius: 0 0 8px 8px;
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-invalid {
+  color: var(--danger);
+}
+
+.status-jump {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ----- options ------------------------------------------------------------------- */
+
+.options {
+  margin-top: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.options-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.options-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.options-sub {
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+/* Three groups; each spans four rows (heading, helper, field labels,
+   controls) shared through subgrid, so the rows line up across groups. */
+.options-grid {
+  --rule-cols: minmax(7rem, 1.35fr) minmax(9.5rem, 1fr) minmax(6.5rem, 1fr) 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(15rem, 1fr) minmax(11rem, 0.75fr);
+  gap: 12px;
+}
+
+.opt-card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.opt-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.opt-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.opt-help {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+
+.opt-labels {
+  align-self: end;
+  min-height: 20px;
+  padding-top: 4px;
+}
+
+.opt-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.rule-labels,
+.rule {
+  display: grid;
+  grid-template-columns: var(--rule-cols);
+  gap: 6px;
+  align-items: center;
+}
+
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  align-self: stretch;
+}
+
+.rule > input,
+.rule > select,
+.tol-controls > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.rules-empty {
+  margin: 0;
+  padding: 6px 10px;
+  align-self: stretch;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+
+.icon-button {
+  width: 28px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tol-labels,
+.tol-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.tol-controls {
+  align-self: stretch;
+}
+
+.epsilon:disabled {
+  color: var(--fg-muted);
+  background: var(--bg-alt);
+  cursor: not-allowed;
+}
+
+.opt-hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+input.invalid,
+select.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.field-error {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.field-error-code {
+  font-weight: 700;
+}
+
+.options > .field-error,
+.options > .suggestions {
+  margin-top: 10px;
+}
+
+@media (max-width: 1199px) {
+  .options-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .opt-keys {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 899px) {
+  .options-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .options-grid {
+    --rule-cols: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 28px;
+  }
+
+  .opt-labels:empty {
+    display: none;
+  }
+}
+
+/* Phones: each rule takes two lines (path, then match by + fields) with
+   its own small labels instead of the column labels. */
+.rule-mini {
+  display: none;
+}
+
+@media (max-width: 559px) {
+  .options-grid {
+    --rule-cols: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  }
+
+  .opt-keys .opt-labels {
+    display: none;
+  }
+
+  .rule {
+    row-gap: 2px;
+  }
+
+  .rule > .rule-mini {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+
+  .rule > .rule-mini-path {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .rule > .rule-path {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .rule > .tip {
+    grid-area: 2 / 3;
+  }
+
+  .rule > .rule-mini-type {
+    grid-area: 3 / 1;
+    margin-top: 6px;
+  }
+
+  .rule > .rule-mini-fields {
+    grid-area: 3 / 2;
+    margin-top: 6px;
+  }
+
+  .rule > .rule-type {
+    grid-area: 4 / 1;
+  }
+
+  .rule > .rule-fields {
+    grid-area: 4 / 2;
+  }
+
+  .rules {
+    gap: 10px;
+  }
+
+  .rule + .rule {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* ----- tooltips ------------------------------------------------------------------ */
+
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--fg-muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.info:hover,
+.info:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tooltip {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
+  width: max-content;
+  max-width: min(34ch, calc(100vw - 16px));
+  padding: 6px 10px;
+  border: 1px solid var(--tip-border);
+  border-radius: 6px;
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+/* Bridges the gap to the trigger, so the pointer can move onto the tip. */
+.tooltip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 7px;
+}
+
+.tooltip.above {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.tooltip.above::before {
+  top: auto;
+  bottom: -7px;
+}
+
+.tooltip.open {
+  display: block;
+  animation: tip-in 120ms ease-out;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.suggestions {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  background: var(--move-bg);
+}
+
+code,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.95em;
+}
+
+.compare-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 12px 0;
+  min-height: 8px;
+}
+
+.warning {
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+
+/* ----- results ------------------------------------------------------------------- */
+
+.results {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 120px;
+  padding: 10px;
+}
+
+.results-message {
+  color: var(--fg-muted);
+  padding: 24px;
+  text-align: center;
+}
+
+.diagnostics {
+  color: var(--danger);
+  text-align: left;
+}
+
+.hint {
+  color: var(--fg-muted);
+}
+
+.banner {
+  padding: 24px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.banner.identical,
+.banner.equivalent {
+  color: var(--add-fg);
+  background: var(--add-bg);
+}
+
+.dimmed {
+  opacity: 0.45;
+}
+
+.running,
+.stale-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0 8px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.result-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* Export sits at the end of its row, wherever the toolbar wraps, so its menu
+   (anchored right) always opens inside the viewport. */
+.result-toolbar > .menu {
+  margin-left: auto;
+}
+
+.chips,
+.nav,
+.fold-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.chips {
+  flex-wrap: wrap;
+}
+
+.chip {
+  white-space: nowrap;
+}
+
+.chip[aria-pressed='false'] {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.chip.k-add {
+  color: var(--add-fg);
+  background: var(--add-bg);
+}
+.chip.k-remove {
+  color: var(--remove-fg);
+  background: var(--remove-bg);
+}
+.chip.k-change {
+  color: var(--change-fg);
+  background: var(--change-bg);
+}
+.chip.k-replace {
+  color: var(--replace-fg);
+  background: var(--replace-bg);
+}
+.chip.k-move {
+  color: var(--move-fg);
+  background: var(--move-bg);
+}
+
+.nav-count {
+  min-width: 6em;
+  text-align: center;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-items {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  padding: 4px 0;
+  margin-top: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+}
+
+/* Menu items are plain rows divided by a hairline, not boxed buttons. */
+.menu-items button {
+  text-align: left;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 6px 12px;
+}
+
+.menu-items button + button {
+  border-top: 1px solid var(--border);
+}
+
+.menu-items button:hover,
+.menu-items button:focus-visible {
+  background: var(--bg-alt);
+}
+
+.menu-items button[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.menu-items button[aria-checked='true']::after {
+  content: ' ✓';
+  color: var(--accent);
+}
+
+.theme-menu .menu-items {
+  min-width: 140px;
+}
+
+/* The header's "Try it out" menu (SPEC §15.4). */
+.sample-menu .menu-items {
+  min-width: 300px;
+}
+
+.sample-menu .menu-items button {
+  display: grid;
+  gap: 2px;
+}
+
+/* Narrow screens: the menu spans the viewport (minus margins) below the
+   button instead of overflowing an edge. */
+@media (max-width: 599px) {
+  .site-nav .sample-menu .menu-items.menu-items {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    min-width: 0;
+  }
+}
+
+.sample-label {
+  font-weight: 600;
+}
+
+.sample-detail {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.note {
+  color: var(--fg-muted);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.result-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+  gap: 8px;
+  height: 60vh;
+  min-height: 300px;
+}
+
+@media (max-width: 899px) {
+  .result-body {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .changes {
+    height: 30vh;
+  }
+}
+
+.diff-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  height: 100%;
+}
+
+@media (max-width: 899px) {
+  .diff-view {
+    height: 50vh;
+  }
+}
+
+.pane {
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-input);
+  font-family: var(--mono);
+  font-size: 13px;
+  min-height: 0;
+}
+
+.pane.single {
+  height: 70vh;
+}
+
+.pane-content {
+  position: relative;
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--row-h);
+  line-height: var(--row-h);
+  white-space: pre;
+}
+
+.row.current .line {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.row.highlight .line {
+  background: var(--highlight);
+  transition: background-color 0.3s;
+}
+
+.line {
+  display: flex;
+  height: 100%;
+  min-width: 100%;
+  width: max-content;
+}
+
+.line.filler {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--filler-bg) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.ln {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: 6ch;
+  padding-right: 1ch;
+  text-align: right;
+  color: var(--fg-muted);
+  background: var(--bg-gutter);
+  user-select: none;
+}
+
+.sym {
+  flex: none;
+  width: 2.5ch;
+  text-align: center;
+  font-weight: 700;
+}
+
+.code {
+  flex: none;
+  padding-right: 2ch;
+}
+
+.k-add {
+  color: var(--add-fg);
+  background: var(--add-bg);
+}
+.k-remove {
+  color: var(--remove-fg);
+  background: var(--remove-bg);
+}
+.k-change {
+  color: var(--change-fg);
+  background: var(--change-bg);
+}
+.k-replace {
+  color: var(--replace-fg);
+  background: var(--replace-bg);
+}
+.k-move {
+  color: var(--move-fg);
+  background: var(--move-bg);
+}
+.k-shadowed {
+  color: var(--shadowed-fg);
+  font-style: italic;
+}
+
+/* Ignore paths (SPEC §8.5): muted ⊘ rows, the options group and the
+   "N members ignored" note. */
+.k-ignored {
+  color: var(--ignored-fg);
+}
+
+.opt-ignore {
+  grid-column: 1 / -1;
+}
+
+.ignore-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  align-self: stretch;
+  max-width: 40rem;
+}
+
+.ignore-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.ignore-row > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.ignored-note {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.line .ln {
+  color: var(--fg-muted);
+}
+
+.fold-btn,
+.fold-toggle,
+.cut-marker {
+  font-family: var(--mono);
+  font-size: 13px;
+  border: none;
+  min-height: 0;
+  padding: 0 4px;
+  line-height: calc(var(--row-h) - 2px);
+  background: var(--bg-alt);
+  color: var(--accent);
+  border-radius: 4px;
+}
+
+.fold-toggle {
+  margin-right: 4px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 1ch;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--move-fg);
+  background: var(--bg);
+  border: 1px solid currentColor;
+}
+
+.badge-warn {
+  color: var(--warn-fg);
+}
+
+.changes {
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 0;
+}
+
+.changes-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26px;
+}
+
+.change-btn {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  min-height: 0;
+  padding: 0 8px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.change-btn.current {
+  background: var(--selection);
+}
+
+.change-btn .sym {
+  border-radius: 4px;
+}
+
+.change-path {
+  font-family: var(--mono);
+  font-size: 12px;
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.change-preview {
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- dialogs, toasts, misc --------------------------------------------------------- */
+
+.dialog {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 12px 16px 16px;
+  max-width: min(640px, 92vw);
+}
+
+.dialog.wide {
+  width: 92vw;
+  max-width: 1200px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.dialog-head h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 12px 0 0;
+}
+
+/* The diagnostic report (SPEC §15.8): the exact text that Copy copies. */
+.report-text {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-alt);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.report-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.shortcuts th {
+  text-align: left;
+  padding: 4px 16px 4px 0;
+  white-space: nowrap;
+}
+
+.toasts {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  z-index: 20;
+}
+
+.toast {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 6px;
+  padding: 8px 8px 8px 14px;
+  max-width: 90vw;
+}
+
+.toast button {
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+.toast .toast-action {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fatal {
+  margin: 12px 16px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* ----- routes, reading pages and footer (SPEC §15.1, §19.1) --------------------- */
+
+/* The app renders into #app after the script runs; reserving the viewport
+   keeps the footer below from shifting (no CLS). */
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* The tool stays mounted on the content routes, hidden. */
+main[hidden] {
+  display: none;
+}
+
+/* The static intro of index.html, for crawlers and readers without
+   JavaScript; hidden while scripting is on (the app replaces it). */
+.intro {
+  margin: 16px;
+  max-width: 72ch;
+  color: var(--fg-muted);
+}
+
+@media (scripting: enabled) {
+  #app > .intro {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  #app {
+    min-height: 0;
+  }
+}
+
+.noscript {
+  margin: 16px;
+  max-width: 72ch;
+}
+
+.site-nav a[aria-current='page'] {
+  color: var(--fg);
+  background: var(--bg-alt);
+}
+
+/* Navbar items: quiet text buttons that pick up a soft background on hover,
+   all sharing one size, so links, buttons and the theme select match. */
+.site-nav > a,
+.site-nav > button,
+.site-header .menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-nav > a:hover,
+.site-nav > button:hover,
+.site-header .menu-button:hover,
+.site-header .menu-button[aria-expanded='true'] {
+  color: var(--fg);
+  background: var(--bg-alt);
+}
+
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.logo {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* The inline logo's parts (an inline <style> would break style-src). */
+.logo .background {
+  fill: var(--jp-background);
+}
+
+.logo .brace {
+  stroke: var(--jp-brace);
+}
+
+.logo .added {
+  stroke: var(--jp-added);
+}
+
+.logo .changed {
+  stroke: var(--jp-changed);
+}
+
+.logo .removed {
+  stroke: var(--jp-removed);
+}
+
+
+.home-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wordmark:focus {
+  outline: none;
+}
+
+.wordmark:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The "Try it out" button's chevron. */
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav > a,
+.site-nav > button,
+.site-header .menu-button {
+  white-space: nowrap;
+}
+
+/* Responsive header (wordmark, privacy badge, theme menu, navbar):
+   >= 920px  one row;
+   780-919   one row, the badge shortened to "Runs locally";
+   520-779   wordmark, badge and theme menu, then the navbar on its own row;
+   < 520     wordmark and theme menu, then the badge, then the navbar. */
+@media (min-width: 780px) and (max-width: 919px) {
+  .badge-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 779px) {
+  .app-header {
+    row-gap: 8px;
+  }
+
+  /* The items' padding insets their text; the negative margin lines the
+     first one up with the wordmark. */
+  .app-header .site-nav {
+    flex-basis: 100%;
+    margin-left: -8px;
+  }
+
+  /* The navbar starts at the left edge here: its menus open rightwards. */
+  .app-header .site-nav .menu-items {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (max-width: 519px) {
+  .app-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+
+  .app-header .theme-menu {
+    grid-area: 1 / 2;
+  }
+
+  .app-header .privacy-badge {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: start;
+  }
+
+  .app-header .site-nav {
+    grid-area: 3 / 1 / 4 / -1;
+    justify-content: space-between;
+    gap: 0;
+    margin-inline: -6px;
+  }
+
+  .site-nav > a,
+  .site-nav > button,
+  .site-header .menu-button {
+    padding-inline: 6px;
+  }
+}
+
+/* Below 360px the four navbar items can't share a row: a tidy 2 x 2 grid. */
+@media (max-width: 359px) {
+  .app-header .site-nav {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    gap: 4px 32px;
+  }
+}
+
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s ease;
+}
+
+.menu-button[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+a.open-app {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.open-app:hover {
+  text-decoration: underline;
+}
+
+/* A reading column for the content routes. */
+.route-view {
+  padding: 8px 20px 48px;
+}
+
+.doc {
+  max-width: 70ch;
+  margin: 0 auto;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--fg);
+}
+
+.doc-head {
+  padding: 32px 0 8px;
+}
+
+.doc h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.doc h1:focus {
+  outline: none;
+}
+
+.doc h1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.doc .lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+  margin: 0 0 8px;
+}
+
+.doc .lede strong {
+  color: var(--fg);
+}
+
+.doc h2 {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 40px 0 12px;
+}
+
+.doc h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+
+.doc p,
+.doc ul,
+.doc ol,
+.doc dl {
+  margin: 0 0 14px;
+}
+
+.doc ul,
+.doc ol {
+  padding-left: 24px;
+}
+
+.doc li + li {
+  margin-top: 6px;
+}
+
+.doc a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.doc a.open-app {
+  color: var(--accent-fg);
+}
+
+.doc code,
+.doc kbd {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+.doc pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.doc pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13.5px;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+/* On this page */
+.doc .toc {
+  margin: 20px 0 8px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.doc .toc-title {
+  margin: 0 0 6px !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.doc .toc ol {
+  margin: 0 !important;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 24px;
+}
+
+.doc .toc li + li {
+  margin-top: 0;
+}
+
+.doc-section {
+  scroll-margin-top: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+
+.doc-section > h2 {
+  margin-top: 28px;
+}
+
+.doc .rule {
+  margin: 0 0 28px;
+}
+
+/* A side-by-side example: Original | Modified, then the result. */
+.doc .example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 10px 0 16px;
+}
+
+.doc .example figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.doc .example figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-bottom: 4px;
+}
+
+.doc .example .ex-result {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (max-width: 599px) {
+  .doc .example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Change symbols in examples, as in the results view (own class names:
+   the rows use .k-*). */
+.doc .mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.9em;
+  vertical-align: 0.05em;
+}
+
+.doc .mark-same {
+  color: var(--fg-muted);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+
+.doc .mark-add {
+  color: var(--add-fg);
+  background: var(--add-bg);
+}
+
+.doc .mark-remove {
+  color: var(--remove-fg);
+  background: var(--remove-bg);
+}
+
+.doc .mark-change {
+  color: var(--change-fg);
+  background: var(--change-bg);
+}
+
+.doc .mark-replace {
+  color: var(--replace-fg);
+  background: var(--replace-bg);
+}
+
+.doc .mark-move {
+  color: var(--move-fg);
+  background: var(--move-bg);
+}
+
+.doc .legend {
+  list-style: none;
+  padding: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.doc .legend li + li {
+  margin-top: 0;
+}
+
+.doc .callout {
+  margin: 4px 0 24px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--bg-alt);
+}
+
+.doc .callout p:last-child {
+  margin-bottom: 0;
+}
+
+.doc .defs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+}
+
+.doc .defs dt {
+  font-weight: 600;
+}
+
+.doc .defs dd {
+  margin: 0;
+}
+
+.doc .facts li + li {
+  margin-top: 10px;
+}
+
+/* FAQ: disclosure items. */
+.doc .faq-list {
+  margin: 16px 0 24px;
+  border-top: 1px solid var(--border);
+}
+
+.doc .faq-list details {
+  border-bottom: 1px solid var(--border);
+}
+
+.doc .faq-list summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.doc .faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc .faq-list summary::after {
+  content: '+';
+  flex: none;
+  font-family: var(--mono);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--fg-muted);
+}
+
+.doc .faq-list details[open] summary::after {
+  content: '−';
+}
+
+.doc .faq-list summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.doc .faq-list details p {
+  margin: 0 4px 16px;
+  color: var(--fg);
+}
+
+.doc .cta {
+  margin-top: 32px !important;
+  text-align: center;
+}
+
+.site-footer {
+  margin-top: 24px;
+  padding: 20px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+.site-footer p {
+  margin: 8px 0 0;
+}
+
+.site-footer .donate {
+  margin: 16px 0 0;
+}
+
+/* A plain link styled as a button: it stays an <a>, so it needs no script. */
+.site-footer .donate-button {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid #ffc439;
+  border-radius: 999px;
+  background: #ffc439;
+  color: #003087;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.site-footer .donate-button:hover {
+  background: #f4b400;
+  border-color: #f4b400;
+  text-decoration: none;
+}
+
+.site-footer .donate-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.unsupported {
+  margin: 48px auto;
+  max-width: 48ch;
+  font-size: 16px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

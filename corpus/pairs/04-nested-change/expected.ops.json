@@ -1,0 +1,28 @@
+[
+  {
+    "i": 0,
+    "kind": "change",
+    "a": {
+      "ptr": "/user/profile/tags/1",
+      "path": "$.user.profile.tags[1]",
+      "node": 5
+    },
+    "b": {
+      "ptr": "/user/profile/tags/1",
+      "path": "$.user.profile.tags[1]",
+      "node": 5
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"b\"",
+      "b": "\"c\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

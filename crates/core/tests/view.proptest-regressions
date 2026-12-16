@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 84262e3b12ec1662e3b934a2ce8bab5e6d8c82cca36f556b19c58247baf94c57 # shrinks to v = Obj([([108], Arr([])), ([109], Arr([Arr([])]))]), seed = 1178629495185950883, edits = 1, sel = 0
+cc dfdd77c30b532ff52010e2e755489b5c322947f79139b66e935acc9ec2aa4def # shrinks to v = Obj([]), w = Obj([([108], Arr([])), ([109], Arr([Arr([])]))]), seed = 0
+cc 877041f5f63b488df0839084c177c0a0fc9986869637a84317bd5084fd95abb6 # shrinks to main CI failure 2026-12-10

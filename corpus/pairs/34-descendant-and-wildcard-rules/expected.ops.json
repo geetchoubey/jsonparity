@@ -1,0 +1,106 @@
+[
+  {
+    "i": 0,
+    "kind": "move",
+    "a": {
+      "ptr": "/org/users/0",
+      "path": "$.org.users[id=1]",
+      "node": 3
+    },
+    "b": {
+      "ptr": "/org/users/1",
+      "path": "$.org.users[id=1]",
+      "node": 6
+    },
+    "from": 0,
+    "to": 1,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"id\":1,\"r\":\"a\"}",
+      "b": "{\"id\":1,\"r\":\"A\"}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": {
+      "ptr": "/org/users/0/r",
+      "path": "$.org.users[id=1].r",
+      "node": 5
+    },
+    "b": {
+      "ptr": "/org/users/1/r",
+      "path": "$.org.users[id=1].r",
+      "node": 8
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"a\"",
+      "b": "\"A\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 2,
+    "kind": "move",
+    "a": {
+      "ptr": "/groups/0/tags/1",
+      "path": "$.groups[0].tags[name=\"y\"]",
+      "node": 15
+    },
+    "b": {
+      "ptr": "/groups/0/tags/0",
+      "path": "$.groups[0].tags[name=\"y\"]",
+      "node": 12
+    },
+    "from": 1,
+    "to": 0,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"name\":\"y\",\"c\":1}",
+      "b": "{\"name\":\"y\",\"c\":2}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 3,
+    "kind": "change",
+    "a": {
+      "ptr": "/groups/0/tags/1/c",
+      "path": "$.groups[0].tags[name=\"y\"].c",
+      "node": 17
+    },
+    "b": {
+      "ptr": "/groups/0/tags/0/c",
+      "path": "$.groups[0].tags[name=\"y\"].c",
+      "node": 14
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "1",
+      "b": "2"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">jsonparity</title>
+  <style>
+    .background { fill: var(--jp-background, #f1f5f9); }
+    .brace { stroke: var(--jp-brace, #172334); }
+    .added { stroke: var(--jp-added, #116329); }
+    .changed { stroke: var(--jp-changed, #7d4e00); }
+    .removed { stroke: var(--jp-removed, #a40e26); }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: var(--jp-background, #111c2e); }
+      .brace { stroke: var(--jp-brace, #f8fafc); }
+      .added { stroke: var(--jp-added, #7ee787); }
+      .changed { stroke: var(--jp-changed, #e3b341); }
+      .removed { stroke: var(--jp-removed, #ffa198); }
+    }
+  </style>
+  <rect class="background" width="128" height="128" rx="27"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g class="brace" stroke-width="8">
+      <path d="M40 30 C29 30 29 39 29 48 V51 C29 59 25 64 19 64 C25 64 29 69 29 77 V80 C29 89 29 98 40 98"/>
+      <path d="M88 30 C99 30 99 39 99 48 V51 C99 59 103 64 109 64 C103 64 99 69 99 77 V80 C99 89 99 98 88 98"/>
+    </g>
+    <g stroke-width="9">
+      <path class="added" d="M52 45 H76"/>
+      <path class="changed" d="M52 64 H76"/>
+      <path class="removed" d="M52 83 H76"/>
+    </g>
+  </g>
+</svg>

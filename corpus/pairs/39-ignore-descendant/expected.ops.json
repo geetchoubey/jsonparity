@@ -1,0 +1,24 @@
+[
+  {
+    "i": 0,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/items/2",
+      "path": "$.items[2]",
+      "node": 11
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "object",
+    "preview": {
+      "a": null,
+      "b": "{\"id\":3,\"updatedAt\":9}"
+    },
+    "size": {
+      "a": null,
+      "b": 3
+    }
+  }
+]

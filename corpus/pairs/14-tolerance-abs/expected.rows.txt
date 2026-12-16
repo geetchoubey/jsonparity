@@ -1,0 +1,15 @@
+# initial (5 rows)
+   1  {                              │    1  {
+   2    "x": 1.0,                    │    2    "x": 1.005,
+   3 ~  "y": 2,                      │    3 ~  "y": 2.5,  op#0
+   4    "z": [ … 3 unchanged lines ] │    4    "z": [ … 3 unchanged lines ]  fold#0 ▸ [ … 3 unchanged lines ] (3/3)
+   7  }                              │    7  }
+
+# expand all (7 rows)
+   1  {           │    1  {
+   2    "x": 1.0, │    2    "x": 1.005,
+   3 ~  "y": 2,   │    3 ~  "y": 2.5,  op#0
+   4    "z": [    │    4    "z": [
+   5      3.14159 │    5      3.14
+   6    ]         │    6    ]
+   7  }           │    7  }

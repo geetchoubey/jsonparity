@@ -1,0 +1,26 @@
+[
+  {
+    "i": 0,
+    "kind": "replace",
+    "a": { "ptr": "/1", "path": "$[1]", "node": 2 },
+    "b": { "ptr": "/1", "path": "$[1]", "node": 2 },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "string",
+    "preview": { "a": "1", "b": "\"one\"" },
+    "size": { "a": 1, "b": 1 }
+  },
+  {
+    "i": 1,
+    "kind": "change",
+    "a": { "ptr": "/2/k", "path": "$[2].k", "node": 4 },
+    "b": { "ptr": "/2/k", "path": "$[2].k", "node": 4 },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": { "a": "1", "b": "2" },
+    "size": { "a": 1, "b": 1 }
+  }
+]

@@ -1,0 +1,7 @@
+# initial (1 rows)
+   1  { … 3 unchanged lines } │    1  { … 3 unchanged lines }  fold#0 ▸ { … 3 unchanged lines } (3/3)
+
+# expand all (3 rows)
+   1  {        │    1  {
+   2    "a": 1 │    2    "a": 1.05
+   3  }        │    3  }

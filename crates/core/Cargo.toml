@@ -1,0 +1,31 @@
+[package]
+name = "jsonparity-core"
+description = "JSON Parity engine: streaming JSON tokenizer, hashed tape and semantic diff"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "jsonparity_core"
+
+[dependencies]
+xxhash-rust.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+criterion.workspace = true
+serde_json.workspace = true
+jsonparity-fixtures.workspace = true
+
+[[bench]]
+name = "parse"
+harness = false
+
+[[bench]]
+name = "diff"
+harness = false
+
+[lints]
+workspace = true

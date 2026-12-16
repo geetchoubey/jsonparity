@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/wasm", "crates/fixtures-gen"]
+# Fuzz targets need nightly and libFuzzer: built with `cargo +nightly fuzz`.
+exclude = ["crates/core/fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/geetchoubey/jsonparity"
+homepage = "https://jsonparity.com"
+
+[workspace.dependencies]
+jsonparity-core = { path = "crates/core" }
+jsonparity-fixtures = { path = "crates/fixtures-gen" }
+xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
+wasm-bindgen = "=0.2.130"
+proptest = "1.12"
+criterion = "0.8"
+serde_json = { version = "1.0.157", features = ["arbitrary_precision"] }
+
+[workspace.lints.clippy]
+cognitive_complexity = "warn"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+

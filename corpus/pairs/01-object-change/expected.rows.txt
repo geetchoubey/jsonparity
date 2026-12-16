@@ -1,0 +1,11 @@
+# initial (4 rows)
+   1  {                │    1  {
+   2 ~  "name": "Ann", │    3 ~  "name": "Annie"  op#0
+   3    "age": 30      │    2    "age": 30,
+   4  }                │    4  }
+
+# expand all (4 rows)
+   1  {                │    1  {
+   2 ~  "name": "Ann", │    3 ~  "name": "Annie"  op#0
+   3    "age": 30      │    2    "age": 30,
+   4  }                │    4  }

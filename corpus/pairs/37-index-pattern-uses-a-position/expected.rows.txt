@@ -1,0 +1,35 @@
+# initial (13 rows)
+   1  [                             │    1  [
+   6 >  {                           │    2 >  {  op#0  [moved to [0] | moved from [1]]
+   7      "id": 2,                  │    3      "id": 2,
+   8      "tags": [                 │    4      "tags": [
+  13        { … 4 unchanged lines } │    5        { … 4 unchanged lines },  fold#1 ▸ { … 4 unchanged lines } (4/4)
+   9 >      {                       │    9 >      {  op#1  [moved to [1] | moved from [0]]
+  10          "t": "x",             │   10          "t": "x",
+  11 ~        "n": 1                │   11 ~        "n": 2  op#2
+  12        },                      │   12        }
+  17      ]                         │   13      ]
+  18    }                           │   14    },
+   2    { … 4 unchanged lines },    │   15    { … 4 unchanged lines }  fold#0 ▸ { … 4 unchanged lines } (4/4)
+  19  ]                             │   19  ]
+
+# expand all (19 rows)
+   1  [                 │    1  [
+   6 >  {               │    2 >  {  op#0  [moved to [0] | moved from [1]]
+   7      "id": 2,      │    3      "id": 2,
+   8      "tags": [     │    4      "tags": [
+  13        {           │    5        {
+  14          "t": "y", │    6          "t": "y",
+  15          "n": 1    │    7          "n": 1
+  16        }           │    8        },
+   9 >      {           │    9 >      {  op#1  [moved to [1] | moved from [0]]
+  10          "t": "x", │   10          "t": "x",
+  11 ~        "n": 1    │   11 ~        "n": 2  op#2
+  12        },          │   12        }
+  17      ]             │   13      ]
+  18    }               │   14    },
+   2    {               │   15    {
+   3      "id": 1,      │   16      "id": 1,
+   4      "tags": []    │   17      "tags": []
+   5    },              │   18    }
+  19  ]                 │   19  ]

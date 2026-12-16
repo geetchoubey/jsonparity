@@ -1,0 +1,23 @@
+<!-- Shared <head> tail of every page (SPEC §19.1): theme colors, the
+     pre-paint theme script (the theme-boot marker, replaced by
+     theme-plugin.ts with a classic script tag; removed in 404.html), the
+     SVG favicon (no /favicon.ico request), the manifest and touch icon,
+     the social card and the stylesheet. Each route adds its own title,
+     description, canonical URL and Open Graph / Twitter tags
+     (the route-head marker, from src/routes.ts). -->
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)" />
+<!-- theme-boot -->
+<link rel="icon" href="/icons/jsonparity.svg" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta property="og:site_name" content="JSON Parity" />
+<meta property="og:image" content="https://jsonparity.com/og.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="JSON Parity: two JSON documents compared side by side" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://jsonparity.com/og.png" />
+<meta name="twitter:image:alt" content="JSON Parity: two JSON documents compared side by side" />
+<link rel="stylesheet" href="/src/styles/app.css" />

@@ -1,0 +1,61 @@
+<!-- The /privacy route, the privacy explainer (SPEC §19, §19.1), authored
+     once: included into privacy.html at build time and imported by the app
+     (src/content.ts). -->
+<article class="doc">
+  <header class="doc-head">
+    <h1>Privacy</h1>
+    <p class="lede">
+      <strong>Nothing leaves your browser.</strong> JSON Parity parses and compares your JSON on this device, in a
+      WebAssembly engine running in a Web Worker. Nothing you type, paste, open or drop is uploaded. There are no
+      accounts, analytics, ads, third-party scripts or web fonts.
+    </p>
+  </header>
+  <p>
+    The page makes no requests after it has loaded. It is not allowed to: its Content Security Policy sets
+    <code>connect-src 'none'</code>, so the browser itself blocks any attempt. The comparison engine is built into the
+    page's worker script, so not even the engine is fetched separately.
+  </p>
+  <aside class="callout">
+    <p>
+      Our host (Cloudflare) keeps standard aggregate traffic statistics; the page itself runs no analytics and sets no
+      cookies.
+    </p>
+  </aside>
+  <h2>What is stored</h2>
+  <p>
+    No document data is stored: no <code>localStorage</code>, <code>IndexedDB</code> or service-worker cache of your
+    inputs. Only your diff options and UI preferences are stored, in this browser's <code>localStorage</code>.
+  </p>
+  <p>
+    So that JSON Parity also works offline, a service worker keeps a copy of the app's own files (its pages, scripts,
+    styles and icons). It downloads only those files, from this site, when the app is first opened and when a new
+    version is published, and it caches nothing else.
+  </p>
+  <p>
+    Documents are never written to the URL. You can pass documents in the address bar as
+    <code>#left=data:…&amp;right=data:…</code>; the part after <code>#</code> is never sent to any server by browsers,
+    and JSON Parity does not fetch other URLs.
+  </p>
+  <h2>Diagnostic report</h2>
+  <p>
+    To help with a bug report, <strong>Copy diagnostic report…</strong> (in the Shortcuts dialog, and offered after an
+    engine error) shows a short plain-text report and copies it only when you click Copy. It is assembled locally from
+    counters and codes: the build, browser and feature checks, sizes, node counts and timings, how many options of each
+    kind are set, change counts and diagnostic codes such as <code>E002</code>. It never contains document content,
+    file names, paths, keys, the text of your options or diagnostic messages, and it is never sent or stored.
+  </p>
+  <h2>Check it yourself</h2>
+  <ol>
+    <li>Open your browser's developer tools and go to the Network tab.</li>
+    <li>Compare two documents: type, paste, open files or drop them.</li>
+    <li>
+      The Network tab shows no requests after the page has loaded. On a first visit, or after an update, the service
+      worker also downloads the app's own files once.
+    </li>
+  </ol>
+  <p>
+    The source code is open, and its automated tests check the same promises in real browsers: no requests after load,
+    none to another site, no cookies, and nothing typed into the editors stored anywhere.
+  </p>
+  <p class="cta"><a class="open-app" href="/">Open JSON Parity</a></p>
+</article>

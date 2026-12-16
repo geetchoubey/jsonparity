@@ -1,0 +1,176 @@
+[
+  {
+    "i": 0,
+    "kind": "remove",
+    "a": {
+      "ptr": "/0",
+      "path": "$[0]",
+      "node": 1
+    },
+    "b": null,
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": null,
+    "preview": {
+      "a": "1",
+      "b": null
+    },
+    "size": {
+      "a": 1,
+      "b": null
+    }
+  },
+  {
+    "i": 1,
+    "kind": "move",
+    "a": {
+      "ptr": "/5",
+      "path": "$[id=2]",
+      "node": 11
+    },
+    "b": {
+      "ptr": "/0",
+      "path": "$[id=2]",
+      "node": 1
+    },
+    "from": 5,
+    "to": 0,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"id\":2}",
+      "b": "{\"id\":2}"
+    },
+    "size": {
+      "a": 2,
+      "b": 2
+    }
+  },
+  {
+    "i": 2,
+    "kind": "move",
+    "a": {
+      "ptr": "/1",
+      "path": "$[id=1]",
+      "node": 2
+    },
+    "b": {
+      "ptr": "/2",
+      "path": "$[id=1]",
+      "node": 4
+    },
+    "from": 1,
+    "to": 2,
+    "kindA": "object",
+    "kindB": "object",
+    "preview": {
+      "a": "{\"id\":1,\"v\":\"x\"}",
+      "b": "{\"id\":1,\"v\":\"y\"}"
+    },
+    "size": {
+      "a": 3,
+      "b": 3
+    }
+  },
+  {
+    "i": 3,
+    "kind": "change",
+    "a": {
+      "ptr": "/1/v",
+      "path": "$[id=1].v",
+      "node": 4
+    },
+    "b": {
+      "ptr": "/2/v",
+      "path": "$[id=1].v",
+      "node": 6
+    },
+    "from": null,
+    "to": null,
+    "kindA": "string",
+    "kindB": "string",
+    "preview": {
+      "a": "\"x\"",
+      "b": "\"y\""
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 4,
+    "kind": "change",
+    "a": {
+      "ptr": "/3/1",
+      "path": "$[3][1]",
+      "node": 8
+    },
+    "b": {
+      "ptr": "/3/1",
+      "path": "$[3][1]",
+      "node": 9
+    },
+    "from": null,
+    "to": null,
+    "kindA": "number",
+    "kindB": "number",
+    "preview": {
+      "a": "2",
+      "b": "3"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "i": 5,
+    "kind": "add",
+    "a": null,
+    "b": {
+      "ptr": "/4",
+      "path": "$[4]",
+      "node": 10
+    },
+    "from": null,
+    "to": null,
+    "kindA": null,
+    "kindB": "number",
+    "preview": {
+      "a": null,
+      "b": "2"
+    },
+    "size": {
+      "a": null,
+      "b": 1
+    }
+  },
+  {
+    "i": 6,
+    "kind": "replace",
+    "a": {
+      "ptr": "/6",
+      "path": "$[6]",
+      "node": 13
+    },
+    "b": {
+      "ptr": "/6",
+      "path": "$[6]",
+      "node": 13
+    },
+    "from": null,
+    "to": null,
+    "kindA": "null",
+    "kindB": "boolean",
+    "preview": {
+      "a": "null",
+      "b": "true"
+    },
+    "size": {
+      "a": 1,
+      "b": 1
+    }
+  }
+]

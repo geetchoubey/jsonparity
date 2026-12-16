@@ -1,0 +1,31 @@
+# Cloudflare Pages response headers (SPEC §19). Also read by site-headers.ts:
+# `vite preview` (the e2e target) sends each path the headers Cloudflare
+# would, and the `/*` CSP minus `frame-ancestors` is the <meta> CSP of the
+# production HTML pages. Cloudflare applies every matching rule and joins a
+# header attached twice with a comma, so a rule that replaces a `/*` header
+# first detaches it with `! Name`.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# Hashed build assets never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker (SPEC §15.7) fetches only the app's own files, so its
+# policy allows same-origin connections and nothing else. Always revalidated,
+# so an update is seen on the next visit.
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; connect-src 'self'
+  Cache-Control: no-cache
+
+# The social card is embedded by other sites (link previews).
+/og.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin

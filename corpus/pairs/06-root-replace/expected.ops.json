@@ -1,0 +1,28 @@
+[
+  {
+    "i": 0,
+    "kind": "replace",
+    "a": {
+      "ptr": "",
+      "path": "$",
+      "node": 0
+    },
+    "b": {
+      "ptr": "",
+      "path": "$",
+      "node": 0
+    },
+    "from": null,
+    "to": null,
+    "kindA": "array",
+    "kindB": "object",
+    "preview": {
+      "a": "[1,2]",
+      "b": "{\"a\":1}"
+    },
+    "size": {
+      "a": 3,
+      "b": 2
+    }
+  }
+]

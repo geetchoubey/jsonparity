@@ -1,0 +1,53 @@
+# initial (22 rows)
+   1  {                                │    1  {
+   2    "org": {                       │    2    "org": {
+   3      "users": [                   │    3      "users": [
+   8        { … 4 unchanged lines }    │    4        { … 4 unchanged lines },  fold#1 ▸ { … 4 unchanged lines } (4/4)
+   4 >      {                          │    8 >      {  op#0  [moved to [1] | moved from [0]]
+   5          "id": 1,                 │    9          "id": 1,
+   6 ~        "r": "a"                 │   10 ~        "r": "A"  op#1
+   7        },                         │   11        }
+  12      ]                            │   12      ]
+  13    },                             │   13    },
+  14    "groups": [                    │   14    "groups": [
+  15      {                            │   15      {
+  16        "tags": [                  │   16        "tags": [
+  21 >        {                        │   17 >        {  op#2  [moved to [0] | moved from [1]]
+  22            "name": "y",           │   18            "name": "y",
+  23 ~          "c": 1                 │   19 ~          "c": 2  op#3
+  24          }                        │   20          },
+  17          { … 4 unchanged lines }, │   21          { … 4 unchanged lines }  fold#0 ▸ { … 4 unchanged lines } (4/4)
+  25        ]                          │   25        ]
+  26      }                            │   26      }
+  27    ]                              │   27    ]
+  28  }                                │   28  }
+
+# expand all (28 rows)
+   1  {                      │    1  {
+   2    "org": {             │    2    "org": {
+   3      "users": [         │    3      "users": [
+   8        {                │    4        {
+   9          "id": 2,       │    5          "id": 2,
+  10          "r": "b"       │    6          "r": "b"
+  11        }                │    7        },
+   4 >      {                │    8 >      {  op#0  [moved to [1] | moved from [0]]
+   5          "id": 1,       │    9          "id": 1,
+   6 ~        "r": "a"       │   10 ~        "r": "A"  op#1
+   7        },               │   11        }
+  12      ]                  │   12      ]
+  13    },                   │   13    },
+  14    "groups": [          │   14    "groups": [
+  15      {                  │   15      {
+  16        "tags": [        │   16        "tags": [
+  21 >        {              │   17 >        {  op#2  [moved to [0] | moved from [1]]
+  22            "name": "y", │   18            "name": "y",
+  23 ~          "c": 1       │   19 ~          "c": 2  op#3
+  24          }              │   20          },
+  17          {              │   21          {
+  18            "name": "x", │   22            "name": "x",
+  19            "c": 1       │   23            "c": 1
+  20          },             │   24          }
+  25        ]                │   25        ]
+  26      }                  │   26      }
+  27    ]                    │   27    ]
+  28  }                      │   28  }
