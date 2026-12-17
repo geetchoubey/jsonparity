@@ -175,6 +175,30 @@ function Help() {
   );
 }
 
+function ConfirmDialog() {
+  const req = app.confirm.value;
+  return (
+    <Dialog
+      open={req !== null}
+      label={req?.title ?? 'Confirm'}
+      testId="confirm"
+      onClose={() => {
+        app.answerConfirm(false);
+      }}
+    >
+      <p class="confirm-message">{req?.message}</p>
+      <p class="dialog-actions">
+        <button type="button" onClick={() => { app.answerConfirm(false); }}>
+          Cancel
+        </button>
+        <button type="button" class="primary" data-testid="confirm-yes" onClick={() => { app.answerConfirm(true); }}>
+          {req?.confirmLabel}
+        </button>
+      </p>
+    </Dialog>
+  );
+}
+
 function Pane() {
   const doc = app.paneDoc.value;
   return (
@@ -265,7 +289,10 @@ function runShortcut(e: KeyboardEvent): void {
   if (!action) return;
   // Dialogs and the content routes take only Esc.
   const blocked =
-    app.helpOpen.value || app.reportOpen.value || app.paneDoc.value !== null || route.value.content !== null;
+    app.helpOpen.value ||
+    app.reportOpen.value ||
+    app.confirm.value !== null ||
+    app.paneDoc.value !== null || route.value.content !== null;
   if (blocked && action !== 'escape') return;
   switch (action) {
     case 'next':
@@ -373,6 +400,7 @@ export function App() {
         </div>
       </main>
       <Help />
+      <ConfirmDialog />
       <ReportDialog />
       <Pane />
       <Toasts />

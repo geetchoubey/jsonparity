@@ -163,3 +163,19 @@ export function saveOptions(storage: StorageLike | null, o: UiOptions): void {
     // Storage disabled or full: options just aren't remembered.
   }
 }
+
+/** Forgets the saved options, so the next visit starts from the defaults. */
+export function removeOptions(storage: Pick<Storage, 'removeItem'> | null): void {
+  try {
+    storage?.removeItem(OPTIONS_KEY);
+  } catch {
+    // Storage disabled: nothing was saved.
+  }
+}
+
+/** Whether two option sets are the same, field by field. */
+export function optionsEqual(x: UiOptions, y: UiOptions): boolean {
+  const norm = (o: UiOptions) =>
+    JSON.stringify([o.rules.map((r) => [r.path, r.type, r.fields]), o.tolerance.mode, o.tolerance.epsilon, o.sortKeys, o.ignore]);
+  return norm(x) === norm(y);
+}

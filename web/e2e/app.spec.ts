@@ -1,6 +1,7 @@
 // End-to-end scenarios (SPEC §21, "End to end").
 
 import { readFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
 import type { OpKind } from '../src/worker/protocol';
 import {
   dropFiles,
@@ -581,5 +582,67 @@ test.describe('samples', () => {
     await expect(menu).toBeVisible();
     await page.getByRole('heading', { name: 'JSON Parity', exact: true }).click();
     await expect(menu).toBeHidden();
+  });
+});
+
+test.describe('reset and confirmation', () => {
+  const confirm = (page: Page) => page.getByTestId('confirm');
+  const reset = (page: Page) => page.getByRole('button', { name: 'Reset', exact: true });
+  const savedOptions = (page: Page) =>
+    page.evaluate(() => localStorage.getItem('jsonparity:options:v1'));
+
+  test('Reset is disabled on default options and enabled once they change', async ({ page }) => {
+    await open(page);
+    await expect(reset(page)).toBeDisabled();
+    await loadSample(page, 'inventory');
+    await expect(reset(page)).toBeEnabled();
+    await reset(page).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(reset(page)).toBeDisabled();
+  });
+
+  test('Reset asks first; cancelling changes nothing, confirming restores the options and keeps the documents', async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    await setEditor(page, 'A', '{"x": 1}');
+    await reset(page).click();
+    await expect(confirm(page)).toBeVisible();
+    await confirm(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm(page)).toBeHidden();
+    await expect(page.getByLabel('Tolerance epsilon')).toHaveValue('0.001');
+
+    await reset(page).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(confirm(page)).toBeHidden();
+    expect(await editorText(page, 'A')).toBe('{"x": 1}');
+    await expect(page.getByLabel('Tolerance mode')).toHaveValue('off');
+    await expect(page.getByLabel('Rule 1 array path')).toHaveCount(0);
+    expect(await savedOptions(page)).toBeNull();
+  });
+
+  test('a sample loads without a prompt when nothing changed, with one after an edit', async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    // Sample A then sample B, unchanged: no modal (loadSample waits for the diff).
+    await loadSample(page, 'telemetry');
+    await expect(confirm(page)).toBeHidden();
+    await setEditor(page, 'B', '{"mine": true}');
+    await tryItOut(page).click();
+    await page.getByRole('menuitem', { name: SAMPLES.store.label }).click();
+    await expect(confirm(page)).toContainText('Replace your documents and options with the example?');
+    await confirm(page).getByRole('button', { name: 'Cancel' }).click();
+    expect(await editorText(page, 'B')).toBe('{"mine": true}');
+    await tryItOut(page).click();
+    await page.getByRole('menuitem', { name: SAMPLES.store.label }).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(page.getByTestId('nav-count')).toHaveText(`– of ${SAMPLES.store.total}`);
+  });
+
+  test("a sample's options are not kept across a reload", async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    expect(await savedOptions(page)).toBeNull();
+    await page.reload();
+    await expect(page.getByLabel('Tolerance mode')).toHaveValue('off');
   });
 });
