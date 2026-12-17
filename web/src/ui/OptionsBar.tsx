@@ -33,6 +33,7 @@ import {
   ignorePlaceholder,
   pathPlaceholder,
 } from '../state/optionsHelp';
+import { DEFAULT_OPTIONS, optionsEqual } from '../state/options';
 import { app, track } from '../state/store';
 import { ruleFor, visibleSuggestions } from '../state/suggestions';
 import { InfoTip, Tip, TipLabel } from './Tooltip';
@@ -445,7 +446,17 @@ export function OptionsBar() {
     <section class="options" aria-labelledby="options-title">
       <div class="options-head">
         <h2 id="options-title">Diff options</h2>
-        <span class="options-sub">Saved on this device (settings only, never your documents).</span>
+        <InfoTip label="About saving" text="Saved on this device (settings only, never your documents)." />
+        <button
+          type="button"
+          class="options-reset"
+          disabled={optionsEqual(app.options.value, DEFAULT_OPTIONS)}
+          onClick={() => {
+            app.requestReset();
+          }}
+        >
+          Reset
+        </button>
       </div>
       <div class="options-grid">
         <ArrayKeys />

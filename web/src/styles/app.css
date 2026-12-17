@@ -446,9 +446,8 @@ main {
   font-size: 15px;
 }
 
-.options-sub {
-  color: var(--fg-muted);
-  font-size: 12px;
+.options-reset {
+  margin-left: auto;
 }
 
 /* Three groups; each spans four rows (heading, helper, field labels,
@@ -1360,6 +1359,11 @@ kbd {
   justify-content: flex-end;
   margin: 12px 0 0;
 }
+
+.confirm-message {
+  margin: 0;
+}
+
 
 /* The diagnostic report (SPEC §15.8): the exact text that Copy copies. */
 .report-text {
