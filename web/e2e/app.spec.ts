@@ -314,7 +314,8 @@ test.describe('results', () => {
     const widths = await page.locator('[data-testid^="pane-"] .row, [data-testid^="pane-"] .line').evaluateAll((els) =>
       els.flatMap((el) => {
         const cs = getComputedStyle(el);
-        return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth];
+        // A row the virtual list has just dropped has no computed style.
+        return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].filter(Boolean);
       }),
     );
     expect(widths.length).toBeGreaterThan(20);
