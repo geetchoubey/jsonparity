@@ -1,5 +1,5 @@
-// The one-line summary of the options a user has set, shown when the options
-// panel is collapsed (issue #6), and the panel's open/closed preference.
+// The parts of the summary of the options a user has set (the chips above the
+// results), and the options panel's open/closed preference.
 // Only the UI flag is stored: never document contents.
 
 import {
@@ -14,7 +14,6 @@ import {
   type UiOptions,
 } from './options';
 
-export const DEFAULTS_SUMMARY = 'Defaults';
 /** Rules listed by name before the rest are counted. */
 const MAX_NAMED_RULES = 2;
 
@@ -54,12 +53,6 @@ export function summaryParts(o: UiOptions): string[] {
   return parts;
 }
 
-/** The one-line summary: the parts joined by " · ", or `Defaults`. */
-export function summarizeOptions(o: UiOptions): string {
-  const parts = summaryParts(o);
-  return parts.length === 0 ? DEFAULTS_SUMMARY : parts.join(' · ');
-}
-
 // ----- open/closed preference ------------------------------------------------------------
 
 export const OPTIONS_OPEN_KEY = 'jsonparity:options-open:v1';
@@ -91,15 +84,9 @@ export function saveOptionsOpen(storage: WriteStorage | null, open: boolean): vo
   }
 }
 
-// ----- short form and errors -------------------------------------------------------------
+// ----- errors -------------------------------------------------------------
 
-export const SET_SUMMARY = 'Options are set';
 export const ERRORS_SUMMARY = 'Options have errors';
-
-/** The summary for small screens: whether anything is set, not what. */
-export function shortSummary(o: UiOptions): string {
-  return summaryParts(o).length === 0 ? DEFAULTS_SUMMARY : SET_SUMMARY;
-}
 
 /** Whether any option is invalid: a rule, tolerance, an ignore pattern, or
  *  too many ignore patterns. Blank rows and rules are unset, not errors. */

@@ -5,8 +5,7 @@ import {
   optionsHaveErrors,
   readOptionsOpen,
   saveOptionsOpen,
-  shortSummary,
-  summarizeOptions,
+  summaryParts,
 } from './optionsSummary';
 
 const opts = (change: (o: UiOptions) => void = () => undefined): UiOptions => {
@@ -15,7 +14,10 @@ const opts = (change: (o: UiOptions) => void = () => undefined): UiOptions => {
   return o;
 };
 
-describe('summarizeOptions', () => {
+/** The chips joined, for readable expectations. */
+const summarizeOptions = (o: UiOptions): string => summaryParts(o).join(' · ') || 'Defaults';
+
+describe('summaryParts joined', () => {
   it('says Defaults when nothing is set, ignoring blank rows and a dormant epsilon', () => {
     expect(summarizeOptions(opts())).toBe('Defaults');
     expect(
@@ -110,12 +112,7 @@ describe('options panel preference', () => {
   });
 });
 
-describe('shortSummary and optionsHaveErrors', () => {
-  it('shortens to whether anything is set', () => {
-    expect(shortSummary(opts())).toBe('Defaults');
-    expect(shortSummary(opts((o) => { o.sortKeys = true; }))).toBe('Options are set');
-  });
-
+describe('optionsHaveErrors', () => {
   it('flags invalid options and not blank or valid ones', () => {
     expect(optionsHaveErrors(opts())).toBe(false);
     expect(optionsHaveErrors(opts((o) => { o.rules.push({ path: '', type: 'field', fields: '' }); }))).toBe(false);
@@ -123,5 +120,26 @@ describe('shortSummary and optionsHaveErrors', () => {
     expect(optionsHaveErrors(opts((o) => { o.tolerance = { mode: 'abs', epsilon: '0.5' }; }))).toBe(false);
     expect(optionsHaveErrors(opts((o) => { o.rules.push({ path: '$.a[*]', type: 'field', fields: '' }); }))).toBe(true);
     expect(optionsHaveErrors(opts((o) => { o.ignore.push('$.['); }))).toBe(true);
+  });
+});
+
+describe('summaryParts (the active-options chips)', () => {
+  it('gives no chips at the defaults, so none are shown', () => {
+    expect(summaryParts(opts())).toEqual([]);
+  });
+
+  it('gives one chip per option class', () => {
+    const o = opts((x) => {
+      x.rules.push({ path: '$.users[*]', type: 'field', fields: 'id' });
+      x.tolerance = { mode: 'rel', epsilon: '0.001' };
+      x.ignore = ['$.a', '$.b'];
+      x.sortKeys = true;
+    });
+    expect(summaryParts(o)).toEqual(['Match $.users[*] by id', 'Tolerance 0.1%', '2 ignored', 'sorted keys']);
+  });
+
+  it('updates as options change', () => {
+    expect(summaryParts(opts((x) => { x.tolerance = { mode: 'abs', epsilon: '0.5' }; }))).toEqual(['Tolerance ±0.5']);
+    expect(summaryParts(opts((x) => { x.tolerance = { mode: 'off', epsilon: '0.5' }; }))).toEqual([]);
   });
 });

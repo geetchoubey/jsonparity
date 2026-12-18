@@ -465,47 +465,6 @@ main {
   width: 1em;
 }
 
-.options-summary {
-  display: flex;
-  flex: 1 1 12rem;
-  gap: 4px 10px;
-  align-items: baseline;
-  min-width: 0;
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: 13px;
-}
-
-.options-summary-full {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.options-summary-short {
-  display: none;
-  white-space: nowrap;
-}
-
-.options-summary-errors {
-  flex: none;
-  color: var(--danger);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* On small screens the summary says only whether options are set. */
-@media (max-width: 599px) {
-  .options-summary-full {
-    display: none;
-  }
-
-  .options-summary-short {
-    display: inline;
-  }
-}
-
 .options-reset {
   margin-left: auto;
 }
@@ -2141,5 +2100,76 @@ a.open-app:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Options-active chips above the results (issue #7). */
+.active-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.active-chip {
+  flex: none;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.active-chip-errors {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* On small screens the chips stay in one row that scrolls sideways. */
+@media (max-width: 599px) {
+  .active-options {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .active-options::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Edge shadows over the chips, shown on a side that has more chips to scroll to. */
+.active-options-wrap {
+  position: relative;
+}
+
+@media (max-width: 599px) {
+  .active-options-wrap::before,
+  .active-options-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 4px;
+    width: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1;
+  }
+
+  .active-options-wrap::before {
+    left: 0;
+    background: linear-gradient(to right, rgb(128 128 128 / 18%), transparent);
+  }
+
+  .active-options-wrap::after {
+    right: 0;
+    background: linear-gradient(to left, rgb(128 128 128 / 18%), transparent);
+  }
+
+  .active-options-wrap[data-more-left='true']::before,
+  .active-options-wrap[data-more-right='true']::after {
+    opacity: 1;
   }
 }
