@@ -2143,3 +2143,42 @@ a.open-app:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* Options-active chips above the results (issue #7). */
+.active-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.active-chip {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-chip-short {
+  display: none;
+}
+
+.active-chip-errors {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* On small screens one chip says only that options are set. */
+@media (max-width: 599px) {
+  .active-chip:not(.active-chip-short):not(.active-chip-errors) {
+    display: none;
+  }
+
+  .active-chip-short {
+    display: inline-block;
+  }
+}

@@ -7,6 +7,7 @@ import {
   saveOptionsOpen,
   shortSummary,
   summarizeOptions,
+  summaryParts,
 } from './optionsSummary';
 
 const opts = (change: (o: UiOptions) => void = () => undefined): UiOptions => {
@@ -123,5 +124,27 @@ describe('shortSummary and optionsHaveErrors', () => {
     expect(optionsHaveErrors(opts((o) => { o.tolerance = { mode: 'abs', epsilon: '0.5' }; }))).toBe(false);
     expect(optionsHaveErrors(opts((o) => { o.rules.push({ path: '$.a[*]', type: 'field', fields: '' }); }))).toBe(true);
     expect(optionsHaveErrors(opts((o) => { o.ignore.push('$.['); }))).toBe(true);
+  });
+});
+
+describe('summaryParts (the active-options chips)', () => {
+  it('gives no chips at the defaults, so none are shown', () => {
+    expect(summaryParts(opts())).toEqual([]);
+  });
+
+  it('gives one chip per option class, and joins to the panel summary', () => {
+    const o = opts((x) => {
+      x.rules.push({ path: '$.users[*]', type: 'field', fields: 'id' });
+      x.tolerance = { mode: 'rel', epsilon: '0.001' };
+      x.ignore = ['$.a', '$.b'];
+      x.sortKeys = true;
+    });
+    expect(summaryParts(o)).toEqual(['Match $.users[*] by id', 'Tolerance 0.1%', '2 ignored', 'sorted keys']);
+    expect(summaryParts(o).join(' · ')).toBe(summarizeOptions(o));
+  });
+
+  it('updates as options change', () => {
+    expect(summaryParts(opts((x) => { x.tolerance = { mode: 'abs', epsilon: '0.5' }; }))).toEqual(['Tolerance ±0.5']);
+    expect(summaryParts(opts((x) => { x.tolerance = { mode: 'off', epsilon: '0.5' }; }))).toEqual([]);
   });
 });

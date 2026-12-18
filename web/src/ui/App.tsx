@@ -8,6 +8,7 @@ import { deepActive, isEditable, shortcutFor } from '../state/shortcuts';
 import { app, docLabel } from '../state/store';
 import { setTheme, THEME_CHOICES, themeChoice } from '../state/theme';
 import { Dialog } from './Dialog';
+import { ActiveOptions } from './ActiveOptions';
 import { OptionsBar } from './OptionsBar';
 import { Panel } from './Panel';
 import { Results } from './Results';
@@ -396,6 +397,7 @@ export function App() {
         <OptionsBar />
         <CompareBar />
         <div id="results">
+          <ActiveOptions />
           <Results />
         </div>
       </main>

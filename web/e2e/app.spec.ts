@@ -661,6 +661,62 @@ test.describe('collapsible options', () => {
   });
 });
 
+test.describe('options-active chips', () => {
+  const chips = (page: Page) => page.getByTestId('active-chip');
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Diff options' });
+
+  test('no chips at the defaults; one per active option class, updating at once', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+    await page.getByLabel('Tolerance mode').selectOption('rel');
+    await page.getByLabel('Tolerance epsilon').fill('0.001');
+    await expect(chips(page)).toHaveText(['Tolerance 0.1%']);
+    await page.getByLabel('Sort keys A–Z').check();
+    await expect(chips(page)).toHaveText(['Tolerance 0.1%', 'sorted keys']);
+    await page.getByLabel('Tolerance mode').selectOption('off');
+    await expect(chips(page)).toHaveText(['sorted keys']);
+    await page.getByLabel('Sort keys A–Z').uncheck();
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+  });
+
+  test('a chip opens and focuses the options panel', async ({ page }) => {
+    await open(page);
+    await page.getByLabel('Sort keys A–Z').check();
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await chips(page).first().click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle(page)).toBeFocused();
+    await expect(toggle(page)).toBeInViewport();
+  });
+
+  test('errors show one red non-itemised chip', async ({ page }) => {
+    await open(page);
+    await page.getByLabel('Tolerance mode').selectOption('abs');
+    await page.getByLabel('Tolerance epsilon').fill('0');
+    const note = page.getByTestId('active-chip-errors');
+    await expect(note).toHaveText('Options have errors');
+    await expect(note).toHaveCount(1);
+    await note.click();
+    await expect(toggle(page)).toBeFocused();
+    await page.getByLabel('Tolerance epsilon').fill('0.5');
+    await expect(note).toHaveCount(0);
+  });
+
+  test('on a small screen one chip says only that options are set', async ({ page }) => {
+    await page.setViewportSize({ width: 500, height: 900 });
+    await open(page);
+    await toggle(page).click();
+    await page.getByLabel('Sort keys A–Z').check();
+    await expect(chips(page).first()).toBeHidden();
+    const short = page.getByTestId('active-chip-short');
+    await expect(short).toBeVisible();
+    await expect(short).toHaveText('Options are set');
+    await short.click();
+    await expect(toggle(page)).toBeFocused();
+  });
+});
+
 test.describe('reset and confirmation', () => {
   const confirm = (page: Page) => page.getByTestId('confirm');
   const reset = (page: Page) => page.getByRole('button', { name: 'Reset', exact: true });

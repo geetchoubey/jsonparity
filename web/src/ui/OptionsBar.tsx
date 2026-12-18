@@ -68,6 +68,18 @@ function toggleOpen(): void {
   saveOptionsOpen(storage(), optionsOpen.value);
 }
 
+/** Opens the panel, scrolls it into view and focuses its toggle. Not stored as
+ *  a choice: it is a jump, not a preference. */
+export function revealOptions(): void {
+  optionsOpen.value = true;
+  saveOptionsOpen(storage(), true);
+  requestAnimationFrame(() => {
+    const toggle = document.querySelector<HTMLElement>('#options-title .options-toggle');
+    toggle?.scrollIntoView({ block: 'start' });
+    toggle?.focus({ preventScroll: true });
+  });
+}
+
 function update(change: (o: UiOptions) => UiOptions): void {
   app.setOptions(change(structuredClone(app.options.value)));
 }
