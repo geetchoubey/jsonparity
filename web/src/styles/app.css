@@ -2131,6 +2131,11 @@ a.open-app:hover {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .active-options::-webkit-scrollbar {
+    display: none;
   }
 }
 
