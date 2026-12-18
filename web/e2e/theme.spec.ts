@@ -116,7 +116,7 @@ test('System follows the emulated OS scheme; a chosen theme does not', async ({ 
   await expectPalette(page, 'dark', false);
 });
 
-test('only the theme and options are stored, and choosing makes no requests', async ({ page }) => {
+test('only the theme, options and panel state are stored, and choosing makes no requests', async ({ page }) => {
   await open(page);
   await page.waitForLoadState('load');
   const requests: string[] = [];
@@ -126,7 +126,7 @@ test('only the theme and options are stored, and choosing makes no requests', as
   await choose(page, 'dark');
   await choose(page, 'light');
   const keys = await page.evaluate(() => Object.keys(localStorage));
-  for (const k of keys) expect([THEME_KEY, 'jsonparity:options:v1']).toContain(k);
+  for (const k of keys) expect([THEME_KEY, 'jsonparity:options:v1', 'jsonparity:options-open:v1']).toContain(k);
   expect(keys).toContain(THEME_KEY);
   expect(requests).toEqual([]);
 });

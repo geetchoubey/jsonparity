@@ -438,7 +438,10 @@ main {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  margin-bottom: 8px;
+}
+
+#options-body:not([hidden]) {
+  margin-top: 8px;
 }
 
 .options-head h2 {
@@ -446,8 +449,69 @@ main {
   font-size: 15px;
 }
 
+.options-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.options-chevron {
+  width: 1em;
+}
+
+.options-summary {
+  display: flex;
+  flex: 1 1 12rem;
+  gap: 4px 10px;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.options-summary-full {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.options-summary-short {
+  display: none;
+  white-space: nowrap;
+}
+
+.options-summary-errors {
+  flex: none;
+  color: var(--danger);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* On small screens the summary says only whether options are set. */
+@media (max-width: 599px) {
+  .options-summary-full {
+    display: none;
+  }
+
+  .options-summary-short {
+    display: inline;
+  }
+}
+
 .options-reset {
   margin-left: auto;
+}
+
+#options-body[hidden] {
+  display: none;
 }
 
 /* Three groups; each spans four rows (heading, helper, field labels,

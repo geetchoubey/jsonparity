@@ -586,6 +586,81 @@ test.describe('samples', () => {
   });
 });
 
+test.describe('collapsible options', () => {
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Diff options' });
+  const summary = (page: Page) => page.getByTestId('options-summary').locator('.options-summary-full');
+
+  test('collapses to a summary, expands again, and remembers the choice across a reload', async ({ page }) => {
+    await open(page);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('opt-tol')).toBeVisible();
+    await expect(summary(page)).toHaveCount(0);
+
+    await page.getByLabel('Tolerance mode').selectOption('rel');
+    await page.getByLabel('Tolerance epsilon').fill('0.001');
+    await page.getByLabel('Sort keys A–Z').check();
+
+    await toggle(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('opt-tol')).toBeHidden();
+    await expect(summary(page)).toHaveText('Tolerance 0.1% · sorted keys');
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeEnabled();
+
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(summary(page)).toHaveText('Tolerance 0.1% · sorted keys');
+
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.getByTestId('confirm').getByTestId('confirm-yes').click();
+    await expect(summary(page)).toHaveText('Defaults');
+
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('opt-tol')).toBeVisible();
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('starts collapsed on a narrow screen unless the user chose otherwise', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 });
+    await open(page);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(summary(page)).toHaveText('Defaults');
+    await toggle(page).click();
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('a collapsed summary shows one red note when options have errors', async ({ page }) => {
+    await open(page);
+    await page.getByLabel('Tolerance mode').selectOption('abs');
+    await page.getByLabel('Tolerance epsilon').fill('0');
+    await toggle(page).click();
+    const note = page.getByTestId('options-summary-errors');
+    await expect(note).toHaveText('Options have errors');
+    const danger = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--danger').trim());
+    expect(danger).not.toBe('');
+    await expect(note).toHaveCSS('color', /^rgb/);
+    await toggle(page).click();
+    await page.getByLabel('Tolerance epsilon').fill('0.5');
+    await toggle(page).click();
+    await expect(note).toHaveCount(0);
+  });
+
+  test('on a small screen the summary only says whether options are set', async ({ page }) => {
+    await page.setViewportSize({ width: 500, height: 900 });
+    await open(page);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await toggle(page).click();
+    await page.getByLabel('Sort keys A–Z').check();
+    await toggle(page).click();
+    await expect(page.getByTestId('options-summary')).toHaveText(/Options are set/);
+    await expect(page.getByTestId('options-summary').locator('.options-summary-full')).toBeHidden();
+    await expect(page.getByTestId('options-summary').locator('.options-summary-short')).toBeVisible();
+  });
+});
+
 test.describe('reset and confirmation', () => {
   const confirm = (page: Page) => page.getByTestId('confirm');
   const reset = (page: Page) => page.getByRole('button', { name: 'Reset', exact: true });

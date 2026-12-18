@@ -34,9 +34,39 @@ import {
   pathPlaceholder,
 } from '../state/optionsHelp';
 import { DEFAULT_OPTIONS, optionsEqual } from '../state/options';
+import {
+  ERRORS_SUMMARY,
+  NARROW_QUERY,
+  optionsHaveErrors,
+  readOptionsOpen,
+  saveOptionsOpen,
+  shortSummary,
+  summarizeOptions,
+} from '../state/optionsSummary';
+import { signal } from '@preact/signals';
 import { app, track } from '../state/store';
 import { ruleFor, visibleSuggestions } from '../state/suggestions';
 import { InfoTip, Tip, TipLabel } from './Tooltip';
+
+function storage(): Storage | null {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function isNarrow(): boolean {
+  return typeof matchMedia === 'function' && matchMedia(NARROW_QUERY).matches;
+}
+
+/** Whether the panel is open: the stored choice, else open on wide screens. */
+const optionsOpen = signal(readOptionsOpen(storage(), isNarrow()));
+
+function toggleOpen(): void {
+  optionsOpen.value = !optionsOpen.value;
+  saveOptionsOpen(storage(), optionsOpen.value);
+}
 
 function update(change: (o: UiOptions) => UiOptions): void {
   app.setOptions(change(structuredClone(app.options.value)));
@@ -442,11 +472,39 @@ function IgnorePaths() {
 }
 
 export function OptionsBar() {
+  const open = optionsOpen.value;
+  const summary = summarizeOptions(app.options.value);
+  const short = shortSummary(app.options.value);
+  const errors = optionsHaveErrors(app.options.value);
   return (
     <section class="options" aria-labelledby="options-title">
       <div class="options-head">
-        <h2 id="options-title">Diff options</h2>
+        <h2 id="options-title">
+          <button
+            type="button"
+            class="options-toggle"
+            aria-expanded={open}
+            aria-controls="options-body"
+            onClick={toggleOpen}
+          >
+            <span class="options-chevron" aria-hidden="true">
+              {open ? '▾' : '▸'}
+            </span>
+            Diff options
+          </button>
+        </h2>
         <InfoTip label="About saving" text="Saved on this device (settings only, never your documents)." />
+        {!open && (
+          <p class="options-summary" data-testid="options-summary">
+            <span class="options-summary-full">{summary}</span>
+            <span class="options-summary-short">{short}</span>
+            {errors && (
+              <span class="options-summary-errors" data-testid="options-summary-errors">
+                {ERRORS_SUMMARY}
+              </span>
+            )}
+          </p>
+        )}
         <button
           type="button"
           class="options-reset"
@@ -458,11 +516,13 @@ export function OptionsBar() {
           Reset
         </button>
       </div>
-      <div class="options-grid">
-        <ArrayKeys />
-        <Tolerance />
-        <SortKeys />
-        <IgnorePaths />
+      <div id="options-body" hidden={!open}>
+        <div class="options-grid">
+          <ArrayKeys />
+          <Tolerance />
+          <SortKeys />
+          <IgnorePaths />
+        </div>
       </div>
       {app.optionsError.value && (
         <div class="field-error" role="alert">
