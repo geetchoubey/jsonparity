@@ -438,7 +438,10 @@ main {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  margin-bottom: 8px;
+}
+
+#options-body:not([hidden]) {
+  margin-top: 8px;
 }
 
 .options-head h2 {
@@ -446,9 +449,28 @@ main {
   font-size: 15px;
 }
 
-.options-sub {
-  color: var(--fg-muted);
-  font-size: 12px;
+.options-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.options-chevron {
+  width: 1em;
+}
+
+.options-reset {
+  margin-left: auto;
+}
+
+#options-body[hidden] {
+  display: none;
 }
 
 /* Three groups; each spans four rows (heading, helper, field labels,
@@ -1361,6 +1383,11 @@ kbd {
   margin: 12px 0 0;
 }
 
+.confirm-message {
+  margin: 0;
+}
+
+
 /* The diagnostic report (SPEC §15.8): the exact text that Copy copies. */
 .report-text {
   margin: 0;
@@ -2073,5 +2100,76 @@ a.open-app:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Options-active chips above the results (issue #7). */
+.active-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.active-chip {
+  flex: none;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.active-chip-errors {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* On small screens the chips stay in one row that scrolls sideways. */
+@media (max-width: 599px) {
+  .active-options {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .active-options::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Edge shadows over the chips, shown on a side that has more chips to scroll to. */
+.active-options-wrap {
+  position: relative;
+}
+
+@media (max-width: 599px) {
+  .active-options-wrap::before,
+  .active-options-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 4px;
+    width: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1;
+  }
+
+  .active-options-wrap::before {
+    left: 0;
+    background: linear-gradient(to right, rgb(128 128 128 / 18%), transparent);
+  }
+
+  .active-options-wrap::after {
+    right: 0;
+    background: linear-gradient(to left, rgb(128 128 128 / 18%), transparent);
+  }
+
+  .active-options-wrap[data-more-left='true']::before,
+  .active-options-wrap[data-more-right='true']::after {
+    opacity: 1;
   }
 }

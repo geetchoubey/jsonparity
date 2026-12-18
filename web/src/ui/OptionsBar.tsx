@@ -33,9 +33,48 @@ import {
   ignorePlaceholder,
   pathPlaceholder,
 } from '../state/optionsHelp';
+import { DEFAULT_OPTIONS, optionsEqual } from '../state/options';
+import {
+  NARROW_QUERY,
+  readOptionsOpen,
+  saveOptionsOpen,
+} from '../state/optionsSummary';
+import { signal } from '@preact/signals';
 import { app, track } from '../state/store';
 import { ruleFor, visibleSuggestions } from '../state/suggestions';
 import { InfoTip, Tip, TipLabel } from './Tooltip';
+
+function storage(): Storage | null {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function isNarrow(): boolean {
+  return typeof matchMedia === 'function' && matchMedia(NARROW_QUERY).matches;
+}
+
+/** Whether the panel is open: the stored choice, else open on wide screens. */
+const optionsOpen = signal(readOptionsOpen(storage(), isNarrow()));
+
+function toggleOpen(): void {
+  optionsOpen.value = !optionsOpen.value;
+  saveOptionsOpen(storage(), optionsOpen.value);
+}
+
+/** Opens the panel, scrolls it into view and focuses its toggle. Not stored as
+ *  a choice: it is a jump, not a preference. */
+export function revealOptions(): void {
+  optionsOpen.value = true;
+  saveOptionsOpen(storage(), true);
+  requestAnimationFrame(() => {
+    const toggle = document.querySelector<HTMLElement>('#options-title .options-toggle');
+    toggle?.scrollIntoView({ block: 'start' });
+    toggle?.focus({ preventScroll: true });
+  });
+}
 
 function update(change: (o: UiOptions) => UiOptions): void {
   app.setOptions(change(structuredClone(app.options.value)));
@@ -441,17 +480,43 @@ function IgnorePaths() {
 }
 
 export function OptionsBar() {
+  const open = optionsOpen.value;
   return (
     <section class="options" aria-labelledby="options-title">
       <div class="options-head">
-        <h2 id="options-title">Diff options</h2>
-        <span class="options-sub">Saved on this device (settings only, never your documents).</span>
+        <h2 id="options-title">
+          <button
+            type="button"
+            class="options-toggle"
+            aria-expanded={open}
+            aria-controls="options-body"
+            onClick={toggleOpen}
+          >
+            <span class="options-chevron" aria-hidden="true">
+              {open ? '▾' : '▸'}
+            </span>
+            Diff options
+          </button>
+        </h2>
+        <InfoTip label="About saving" text="Saved on this device (settings only, never your documents)." />
+        <button
+          type="button"
+          class="options-reset"
+          disabled={optionsEqual(app.options.value, DEFAULT_OPTIONS)}
+          onClick={() => {
+            app.requestReset();
+          }}
+        >
+          Reset
+        </button>
       </div>
-      <div class="options-grid">
-        <ArrayKeys />
-        <Tolerance />
-        <SortKeys />
-        <IgnorePaths />
+      <div id="options-body" hidden={!open}>
+        <div class="options-grid">
+          <ArrayKeys />
+          <Tolerance />
+          <SortKeys />
+          <IgnorePaths />
+        </div>
       </div>
       {app.optionsError.value && (
         <div class="field-error" role="alert">
