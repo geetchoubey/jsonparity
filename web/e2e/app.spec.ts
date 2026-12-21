@@ -187,7 +187,7 @@ test.describe('results', () => {
     const list = page.getByTestId('changes-list').getByRole('listitem');
     await expect(list).toHaveCount(5);
     const added = page.getByTestId('chip-add');
-    await expect(added).toHaveText(/added 2/);
+    await expect(added).toHaveText(/added \(2\)/);
     await added.click();
     await expect(added).toHaveAttribute('aria-pressed', 'false');
     await expect(list).toHaveCount(3);
@@ -508,7 +508,7 @@ test.describe('samples', () => {
       await open(page);
       await loadSample(page, id);
       for (const [kind, n] of Object.entries(sample.counts) as [OpKind, number][]) {
-        await expect(page.getByTestId(`chip-${kind}`)).toHaveText(new RegExp(`${LABEL[kind]} ${n}$`));
+        await expect(page.getByTestId(`chip-${kind}`)).toHaveText(new RegExp(`${LABEL[kind]} \\(${n}\\)$`));
       }
       await expect(page.getByTestId('changes-list').getByRole('listitem')).toHaveCount(sample.total);
       expect(await editorText(page, 'A')).not.toBe('');
@@ -756,5 +756,76 @@ test.describe('reset and confirmation', () => {
     expect(await savedOptions(page)).toBeNull();
     await page.reload();
     await expect(page.getByLabel('Tolerance mode')).toHaveValue('off');
+  });
+});
+
+test.describe('results toolbar', () => {
+  const toolbar = (page: Page) => page.locator('.result-toolbar');
+
+  test('wide: chips inline with counts in parentheses; separators between groups except fold-buttons | menu', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await loadSample(page);
+    await expect(page.getByRole('group', { name: 'Show or hide change kinds' })).toBeVisible();
+    await expect(page.getByTestId('filters-button')).toHaveCount(0);
+    await expect(page.getByTestId('chip-add')).toHaveText('+ added (2)');
+    const seps = await toolbar(page).evaluate((el) =>
+      Array.from(el.children).map((c, i) => ({
+        cls: c.className,
+        sep: i === 0 ? 'none' : getComputedStyle(c, '::before').content,
+      })),
+    );
+    expect(seps.length).toBeGreaterThanOrEqual(5);
+    expect(seps[0]?.sep).toBe('none');
+    for (const [i, c] of seps.entries()) {
+      if (i === 0) continue;
+      if (c.cls === 'menu') expect(c.sep, 'before the menu').toMatch(/none|normal/);
+      else expect(c.sep, `before ${c.cls}`).toBe('""');
+    }
+    expect(seps.at(-1)?.cls).toBe('menu');
+    expect(seps.at(-2)?.cls).toBe('fold-buttons');
+  });
+
+  test('small: filters dropdown with the hidden count, toggling and strikethrough, Escape and outside click', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    await loadSample(page);
+    const button = page.getByTestId('filters-button');
+    await expect(button).toHaveText('Filters (0) ▾');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('chip-add')).toHaveCount(0);
+    // No separators on a small screen.
+    expect(
+      await toolbar(page).evaluate((el) =>
+        Array.from(el.children).map((c) => getComputedStyle(c, '::before').content),
+      ),
+    ).not.toContain('""');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const added = page.getByTestId('chip-add');
+    await expect(added).toHaveText('+ added (2)');
+    await expect(added).toHaveCSS('text-decoration-line', 'none');
+    await added.click();
+    await expect(added).toHaveAttribute('aria-pressed', 'false');
+    await expect(added).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(button).toHaveText('Filters (1) ▾');
+    await expect(page.getByTestId('changes-list').getByRole('listitem')).toHaveCount(3);
+    // Escape closes it and returns focus; the state persists on reopening.
+    await page.keyboard.press('Escape');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(added).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await button.click();
+    await expect(added).toHaveCSS('text-decoration-line', 'line-through');
+    // Outside click closes.
+    await page.getByTestId('nav-count').click();
+    await expect(added).toHaveCount(0);
+    // Keyboard: Enter opens, Tab reaches the chips.
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('chip-add')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveText('Filters (0) ▾');
   });
 });

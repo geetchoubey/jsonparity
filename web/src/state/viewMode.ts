@@ -50,7 +50,8 @@ function queryNarrow(): MediaQueryList | null {
 
 const mql = queryNarrow();
 const choice = signal<ViewMode | null>(readViewChoice(storage()));
-const narrow = signal(mql?.matches ?? false);
+/** Whether the screen is at or below the small-screen breakpoint. */
+export const narrow = signal(mql?.matches ?? false);
 mql?.addEventListener('change', (e) => {
   narrow.value = e.matches;
 });

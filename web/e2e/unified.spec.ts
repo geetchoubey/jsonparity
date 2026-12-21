@@ -39,8 +39,11 @@ test.describe('unified and split views', () => {
     const next = unified(page).locator('.row', { hasText: '"role": "owner"' });
     await expect(old.locator('.sym')).toHaveText('−');
     await expect(next.locator('.sym')).toHaveText('+');
-    const [a, b] = await Promise.all([old.boundingBox(), next.boundingBox()]);
-    expect((b?.y ?? 0) - (a?.y ?? 0)).toBeCloseTo(20, 0);
+    // Retried: the window of rows may still be settling after "Expand all".
+    await expect(async () => {
+      const [a, b] = await Promise.all([old.boundingBox(), next.boundingBox()]);
+      expect((b?.y ?? 0) - (a?.y ?? 0)).toBeCloseTo(20, 0);
+    }).toPass({ timeout: 5_000 });
     // Unchanged lines show once, not once per side.
     await expect(unified(page).locator('.row', { hasText: '"name": "Ann"' })).toHaveCount(1);
   });
