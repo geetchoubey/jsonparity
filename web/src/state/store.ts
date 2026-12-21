@@ -28,7 +28,8 @@ import {
   patchFileName,
   utf8Length,
 } from './limits';
-import { loadOptions, saveOptions, toWire, type UiOptions } from './options';
+import { emptyBaseline, isDirty, type Baseline } from './dirty';
+import { DEFAULT_OPTIONS, loadOptions, optionsEqual, removeOptions, saveOptions, toWire, type UiOptions } from './options';
 import { RowCache } from './rowCache';
 import type { DiffState } from './report';
 import { sampleById, type SampleId } from './sample';
@@ -63,6 +64,14 @@ export interface Toast {
   text: string;
   /** A button in the toast; such a toast stays until used or dismissed. */
   action?: { label: string; run: () => void };
+}
+
+/** A question the confirm dialog asks before something is replaced. */
+export interface ConfirmRequest {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  run: () => void;
 }
 
 /** The update toast (SPEC §15.7). */
@@ -144,6 +153,11 @@ export class AppStore {
   readonly docs = [signal(emptyDoc()), signal(emptyDoc())] as const;
   readonly options = signal<UiOptions>(loadOptions(storage()));
   readonly optionsError = signal<string | null>(null);
+  /** The open confirmation (reset or sample), or `null`. */
+  readonly confirm = signal<ConfirmRequest | null>(null);
+  /** What "changed" is measured against: the last loaded sample, or the
+   *  empty default. */
+  private baseline: Baseline = emptyBaseline();
   /** Root hashes equal; `exceptIgnored` when only ignore rules make them
    *  so (SPEC §14.6). `null` until both documents are ready. */
   readonly identical = signal<{ equal: boolean; exceptIgnored: boolean } | null>(null);
@@ -467,12 +481,66 @@ export class AppStore {
     this.formatReqs.set(req, doc);
   }
 
-  /** Loads a built-in sample: both editors and its options (SPEC §15.4). */
+  /** Loads a built-in sample: both editors and its options (SPEC §15.4).
+   *  The sample's options are not saved: a reload brings back the user's. */
   loadSample(id: SampleId = 'store'): void {
     const sample = sampleById(id);
-    this.setOptions(structuredClone(sample.options));
+    this.setOptions(structuredClone(sample.options), false);
     this.setText('A', sample.a);
     this.setText('B', sample.b);
+    this.baseline = { a: sample.a, b: sample.b, options: structuredClone(sample.options) };
+  }
+
+  /** Whether the inputs or options differ from the last loaded sample, or
+   *  from the empty default when none was loaded. */
+  isDirty(base: Baseline = this.baseline): boolean {
+    this.flushTyping();
+    const text = (doc: DocId): string | null => {
+      const d = this.doc(doc);
+      if (d.source === 'empty') return '';
+      return d.source === 'editor' ? this.editorText(doc) : null;
+    };
+    return isDirty(text('A'), text('B'), this.options.value, base);
+  }
+
+  /** Picks a sample; asks first when that would drop changes. */
+  requestSample(id: SampleId): void {
+    if (!this.isDirty()) {
+      this.loadSample(id);
+      return;
+    }
+    this.confirm.value = {
+      title: 'Load example?',
+      message: 'Replace your documents and options with the example?',
+      confirmLabel: 'Load example',
+      run: () => { this.loadSample(id); },
+    };
+  }
+
+  /** The Reset button: asks first, and does nothing when the options are
+   *  already the defaults. Documents are never touched. */
+  requestReset(): void {
+    if (optionsEqual(this.options.value, DEFAULT_OPTIONS)) return;
+    this.confirm.value = {
+      title: 'Reset?',
+      message: 'Restore the default diff options? Your documents are kept.',
+      confirmLabel: 'Reset',
+      run: () => { this.reset(); },
+    };
+  }
+
+  /** Restores the default options and forgets the saved ones. The
+   *  documents stay. */
+  reset(): void {
+    this.setOptions(structuredClone(DEFAULT_OPTIONS), false);
+    removeOptions(storage());
+  }
+
+  /** Closes the confirm dialog; `yes` runs what it asked about. */
+  answerConfirm(yes: boolean): void {
+    const req = this.confirm.value;
+    this.confirm.value = null;
+    if (yes) req?.run();
   }
 
   /** `#left=…&right=…` (SPEC §6.4). */
@@ -495,10 +563,10 @@ export class AppStore {
 
   // ----- options --------------------------------------------------------------------
 
-  setOptions(o: UiOptions): void {
+  setOptions(o: UiOptions, persist = true): void {
     const prevSort = this.options.value.sortKeys;
     this.options.value = o;
-    saveOptions(storage(), o);
+    if (persist) saveOptions(storage(), o);
     const wire = toWire(o);
     if (wire !== this.sentWire) {
       this.sentWire = wire;

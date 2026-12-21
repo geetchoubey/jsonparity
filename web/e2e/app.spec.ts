@@ -1,6 +1,7 @@
 // End-to-end scenarios (SPEC §21, "End to end").
 
 import { readFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
 import type { OpKind } from '../src/worker/protocol';
 import {
   dropFiles,
@@ -313,7 +314,8 @@ test.describe('results', () => {
     const widths = await page.locator('[data-testid^="pane-"] .row, [data-testid^="pane-"] .line').evaluateAll((els) =>
       els.flatMap((el) => {
         const cs = getComputedStyle(el);
-        return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth];
+        // A row the virtual list has just dropped has no computed style.
+        return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].filter(Boolean);
       }),
     );
     expect(widths.length).toBeGreaterThan(20);
@@ -581,5 +583,178 @@ test.describe('samples', () => {
     await expect(menu).toBeVisible();
     await page.getByRole('heading', { name: 'JSON Parity', exact: true }).click();
     await expect(menu).toBeHidden();
+  });
+});
+
+test.describe('collapsible options', () => {
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Diff options' });
+
+  test('collapses, expands again, and remembers the choice across a reload', async ({ page }) => {
+    await open(page);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('opt-tol')).toBeVisible();
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+
+    await page.getByLabel('Tolerance mode').selectOption('rel');
+    await page.getByLabel('Tolerance epsilon').fill('0.001');
+    await page.getByLabel('Sort keys A–Z').check();
+
+    await toggle(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('opt-tol')).toBeHidden();
+    await expect(page.getByTestId('active-chip')).toHaveText(['Tolerance 0.1%', 'sorted keys']);
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeEnabled();
+
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('active-chip')).toHaveText(['Tolerance 0.1%', 'sorted keys']);
+
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.getByTestId('confirm').getByTestId('confirm-yes').click();
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('opt-tol')).toBeVisible();
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('starts collapsed on a narrow screen unless the user chose otherwise', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 });
+    await open(page);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+    await toggle(page).click();
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+test.describe('options-active chips', () => {
+  const chips = (page: Page) => page.getByTestId('active-chip');
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Diff options' });
+
+  test('no chips at the defaults; one per active option class, updating at once', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+    await page.getByLabel('Tolerance mode').selectOption('rel');
+    await page.getByLabel('Tolerance epsilon').fill('0.001');
+    await expect(chips(page)).toHaveText(['Tolerance 0.1%']);
+    await page.getByLabel('Sort keys A–Z').check();
+    await expect(chips(page)).toHaveText(['Tolerance 0.1%', 'sorted keys']);
+    await page.getByLabel('Tolerance mode').selectOption('off');
+    await expect(chips(page)).toHaveText(['sorted keys']);
+    await page.getByLabel('Sort keys A–Z').uncheck();
+    await expect(page.getByTestId('active-options')).toHaveCount(0);
+  });
+
+  test('a chip opens and focuses the options panel', async ({ page }) => {
+    await open(page);
+    await page.getByLabel('Sort keys A–Z').check();
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await chips(page).first().click();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle(page)).toBeFocused();
+    await expect(toggle(page)).toBeInViewport();
+  });
+
+  test('errors show one red non-itemised chip', async ({ page }) => {
+    await open(page);
+    await page.getByLabel('Tolerance mode').selectOption('abs');
+    await page.getByLabel('Tolerance epsilon').fill('0');
+    const note = page.getByTestId('active-chip-errors');
+    await expect(note).toHaveText('Options have errors');
+    await expect(note).toHaveCount(1);
+    await note.click();
+    await expect(toggle(page)).toBeFocused();
+    await page.getByLabel('Tolerance epsilon').fill('0.5');
+    await expect(note).toHaveCount(0);
+  });
+
+  test('on a small screen the chips stay one per option and scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 200, height: 900 });
+    await open(page);
+    await toggle(page).click();
+    await page.getByLabel('Sort keys A–Z').check();
+    await page.getByLabel('Tolerance mode').selectOption('abs');
+    await page.getByLabel('Tolerance epsilon').fill('0.5');
+    await expect(chips(page)).toHaveCount(2);
+    await expect(chips(page).first()).toBeVisible();
+    const row = page.getByTestId('active-options');
+    expect(await row.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
+    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const wrap = page.locator('.active-options-wrap');
+    await expect(wrap).toHaveAttribute('data-more-right', 'true');
+    await expect(wrap).toHaveAttribute('data-more-left', 'false');
+    await row.evaluate((el) => { el.scrollTo({ left: el.scrollWidth }); });
+    await expect(wrap).toHaveAttribute('data-more-right', 'false');
+    await expect(wrap).toHaveAttribute('data-more-left', 'true');
+    await chips(page).first().click();
+    await expect(toggle(page)).toBeFocused();
+  });
+});
+
+test.describe('reset and confirmation', () => {
+  const confirm = (page: Page) => page.getByTestId('confirm');
+  const reset = (page: Page) => page.getByRole('button', { name: 'Reset', exact: true });
+  const savedOptions = (page: Page) =>
+    page.evaluate(() => localStorage.getItem('jsonparity:options:v1'));
+
+  test('Reset is disabled on default options and enabled once they change', async ({ page }) => {
+    await open(page);
+    await expect(reset(page)).toBeDisabled();
+    await loadSample(page, 'inventory');
+    await expect(reset(page)).toBeEnabled();
+    await reset(page).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(reset(page)).toBeDisabled();
+  });
+
+  test('Reset asks first; cancelling changes nothing, confirming restores the options and keeps the documents', async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    await setEditor(page, 'A', '{"x": 1}');
+    await reset(page).click();
+    await expect(confirm(page)).toBeVisible();
+    await confirm(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm(page)).toBeHidden();
+    await expect(page.getByLabel('Tolerance epsilon')).toHaveValue('0.001');
+
+    await reset(page).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(confirm(page)).toBeHidden();
+    expect(await editorText(page, 'A')).toBe('{"x": 1}');
+    await expect(page.getByLabel('Tolerance mode')).toHaveValue('off');
+    await expect(page.getByLabel('Rule 1 array path')).toHaveCount(0);
+    expect(await savedOptions(page)).toBeNull();
+  });
+
+  test('a sample loads without a prompt when nothing changed, with one after an edit', async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    // Sample A then sample B, unchanged: no modal (loadSample waits for the diff).
+    await loadSample(page, 'telemetry');
+    await expect(confirm(page)).toBeHidden();
+    await setEditor(page, 'B', '{"mine": true}');
+    await tryItOut(page).click();
+    await page.getByRole('menuitem', { name: SAMPLES.store.label }).click();
+    await expect(confirm(page)).toContainText('Replace your documents and options with the example?');
+    await confirm(page).getByRole('button', { name: 'Cancel' }).click();
+    expect(await editorText(page, 'B')).toBe('{"mine": true}');
+    await tryItOut(page).click();
+    await page.getByRole('menuitem', { name: SAMPLES.store.label }).click();
+    await confirm(page).getByTestId('confirm-yes').click();
+    await expect(page.getByTestId('nav-count')).toHaveText(`– of ${SAMPLES.store.total}`);
+  });
+
+  test("a sample's options are not kept across a reload", async ({ page }) => {
+    await open(page);
+    await loadSample(page, 'inventory');
+    expect(await savedOptions(page)).toBeNull();
+    await page.reload();
+    await expect(page.getByLabel('Tolerance mode')).toHaveValue('off');
   });
 });

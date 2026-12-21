@@ -25,7 +25,7 @@ export function SampleMenu() {
           </>
         ),
         onSelect: () => {
-          app.loadSample(s.id);
+          app.requestSample(s.id);
           // From a content route, the tool comes into view.
           navigate('/');
         },

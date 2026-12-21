@@ -159,5 +159,8 @@ export const tryItOut = (page: Page): Locator => page.getByRole('button', { name
 export async function loadSample(page: Page, id: keyof typeof SAMPLES = 'store'): Promise<void> {
   await tryItOut(page).click();
   await page.getByRole('menuitem', { name: SAMPLES[id].label }).click();
+  // After an edit the sample asks first (confirm modal).
+  const yes = page.getByTestId('confirm-yes');
+  if (await yes.waitFor({ timeout: 500 }).then(() => true, () => false)) await yes.click();
   await expect(page.getByTestId('nav-count')).toHaveText(`– of ${SAMPLES[id].total}`);
 }
