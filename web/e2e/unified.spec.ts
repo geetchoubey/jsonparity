@@ -1,6 +1,6 @@
 // Unified and split diff views (issue #8).
 
-import { expect, loadSample, open, test } from './fixtures';
+import { expect, loadSample, open, pasteText, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 const KEY = 'jsonparity:diff-view:v1';
@@ -122,4 +122,54 @@ test.describe('unified and split views', () => {
     await view(page, 'split').click();
     await expect(page.getByTestId('pane-left')).toContainText('"search": true,');
   });
+
+  // Changes spread over a long document, so most are out of the first screen.
+  const long = (side: 'A' | 'B') =>
+    JSON.stringify({
+      items: Array.from({ length: 300 }, (_, k) => ({
+        id: k,
+        v: side === 'B' && [20, 150, 280].includes(k) ? 'changed' : 'same',
+      })),
+    }, null, 2);
+
+  /** The current row lies inside the visible part of the unified pane. */
+  async function expectCurrentInView(page: Page): Promise<void> {
+    await expect(async () => {
+      const pane = await unified(page).boundingBox();
+      const rows = unified(page).locator('.row.current');
+      expect(await rows.count()).toBeGreaterThan(0);
+      const box = await rows.first().boundingBox();
+      expect(box && pane && box.y >= pane.y - 1 && box.y + box.height <= pane.y + pane.height + 1).toBe(true);
+    }).toPass({ timeout: 5_000 });
+  }
+
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    test(`unified scrolls to the focused change: next/prev and the list (${size.width}px)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await open(page);
+      await pasteText(page, 'A', { text: long('A') });
+      await pasteText(page, 'B', { text: long('B') });
+      await expect(page.getByTestId('nav-count')).toHaveText('– of 3');
+      await view(page, 'unified').click().catch(() => undefined);
+      await expect(unified(page)).toBeVisible();
+      const next = page.getByRole('button', { name: /Next change/ });
+      const prev = page.getByRole('button', { name: /Previous change/ });
+      for (const n of [1, 2, 3]) {
+        await next.click();
+        await expect(page.getByTestId('nav-count')).toHaveText(`${n} of 3`);
+        await expectCurrentInView(page);
+      }
+      await prev.click();
+      await expect(page.getByTestId('nav-count')).toHaveText('2 of 3');
+      await expectCurrentInView(page);
+      // Picking from the list (the first one, then the last).
+      const list = page.getByTestId('changes-list').getByRole('button');
+      await list.first().click();
+      await expect(page.getByTestId('nav-count')).toHaveText('1 of 3');
+      await expectCurrentInView(page);
+      await list.last().click();
+      await expect(page.getByTestId('nav-count')).toHaveText('3 of 3');
+      await expectCurrentInView(page);
+    });
+  }
 });

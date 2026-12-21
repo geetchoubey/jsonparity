@@ -213,7 +213,7 @@ function SplitView({ dimmed }: { dimmed: boolean }) {
   width.current = Math.max(width.current, widthOf(rows));
 
   useEffect(() => {
-    app.scrollToRow = (row) => {
+    const mine = (app.scrollToRow = (row: number) => {
       const l = left.current;
       const r = right.current;
       if (!l || !r) return;
@@ -222,9 +222,10 @@ function SplitView({ dimmed }: { dimmed: boolean }) {
       programmatic.current = Date.now() + 800;
       l.scrollTo({ top, behavior });
       r.scrollTo({ top, behavior });
-    };
+    });
     return () => {
-      app.scrollToRow = null;
+      // A view that replaced this one on a switch has already set its own.
+      if (app.scrollToRow === mine) app.scrollToRow = null;
     };
   }, []);
 
@@ -360,6 +361,7 @@ function UnifiedView({ dimmed }: { dimmed: boolean }) {
   // A row to bring into view; kept until its page is loaded, since the
   // lines above it are only counted then.
   const pending = useRef<{ row: number; center: boolean } | null>(null);
+  const lastTop = useRef<number | null>(null);
   const go = (row: number, center: boolean, behavior: ScrollBehavior): void => {
     const el = ref.current;
     if (!el) return;
@@ -368,15 +370,18 @@ function UnifiedView({ dimmed }: { dimmed: boolean }) {
     const top = center
       ? scrollTopFor(line, el.clientHeight, ix.total, ROW_H)
       : topAligned(line, el.clientHeight, ix.total);
-    el.scrollTo({ top, behavior });
+    // Not again for the same position: a repeated scroll cuts off one still
+    // running, which then ends elsewhere.
+    if (behavior === 'smooth' || lastTop.current !== top) el.scrollTo({ top, behavior });
+    lastTop.current = top;
     const loaded = cache.page(Math.floor(row / ROW_PAGE)) !== undefined;
     pending.current = loaded || total === 0 ? null : { row, center };
   };
 
   useLayoutEffect(() => {
-    app.scrollToRow = (row) => {
+    const mine = (app.scrollToRow = (row: number) => {
       go(row, true, prefersReducedMotion() ? 'auto' : 'smooth');
-    };
+    });
     if (anchorRow !== null) go(anchorRow, false, 'auto');
     anchorRow = null;
     topRowOf = () => {
@@ -387,7 +392,7 @@ function UnifiedView({ dimmed }: { dimmed: boolean }) {
       return locate(ix, u0, total, (p) => cache.page(p), h).row;
     };
     return () => {
-      app.scrollToRow = null;
+      if (app.scrollToRow === mine) app.scrollToRow = null;
       topRowOf = null;
     };
   }, []);
