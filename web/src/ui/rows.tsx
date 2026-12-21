@@ -3,10 +3,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DocId, Line, LineKind, OpKind, Row } from '../worker/protocol';
+import { buildIndex, isPair, linesOf, lineOf, locate, pageExtras } from '../state/unified';
+import { chooseViewMode, viewMode, type ViewMode } from '../state/viewMode';
 import { splitCut, spliceFull } from '../state/lineText';
-import type { RowCache } from '../state/rowCache';
+import { ROW_PAGE, type RowCache } from '../state/rowCache';
 import { app, track } from '../state/store';
-import { scrollTopFor, virtualWindow, type Viewport } from '../state/virtual';
+import { scrollTopFor, topRow, virtualWindow, type Viewport } from '../state/virtual';
 
 /** Must match `--row-h` in app.css. */
 export const ROW_H = 20;
@@ -69,6 +71,10 @@ interface CellProps {
   side: 'l' | 'r';
   doc: DocId;
   focusable: boolean;
+  /** Unified view: the symbol to show instead of the line's own (− or +). */
+  sym?: string | undefined;
+  /** Whether the fold toggle (▾) shows on this line. */
+  showOpen?: boolean;
 }
 
 function FoldText({ row, line, focusable }: { row: Row; line: Line; focusable: boolean }) {
@@ -89,11 +95,11 @@ function FoldText({ row, line, focusable }: { row: Row; line: Line; focusable: b
   );
 }
 
-function Cell({ row, line, side, doc, focusable }: CellProps) {
+function Cell({ row, line, side, doc, focusable, sym, showOpen = true }: CellProps) {
   if (!line) return <div class="line filler" aria-hidden="true" />;
   const kind = shownKind(line.kind, app.hidden.value);
   const badge = row.badge ? row.badge[side] : null;
-  const open = row.open;
+  const open = showOpen ? row.open : null;
   return (
     <div class={`line k-${kind}`}>
       <span class="ln">{line.n}</span>
@@ -104,7 +110,7 @@ function Cell({ row, line, side, doc, focusable }: CellProps) {
         aria-hidden={kind === 'same' ? 'true' : undefined}
         title={LINE_TITLE[kind]}
       >
-        {LINE_SYMBOL[kind]}
+        {sym ?? LINE_SYMBOL[kind]}
       </span>
       <span class="code" style={{ paddingLeft: `${line.depth * 2}ch` }}>
         {open !== null && (
@@ -164,8 +170,29 @@ function useViewport(ref: { current: HTMLElement | null }): [Viewport, (v: Viewp
   return [vp, setVp];
 }
 
-/** Two panes scrolled together, vertically and horizontally (SPEC §14.5). */
+// The scroll position carried across a switch of view: the row at the top.
+let topRowOf: (() => number) | null = null;
+let anchorRow: number | null = null;
+
+/** Switches the view (a stored choice), keeping the row at the top in view. */
+export function switchViewMode(mode: ViewMode): void {
+  if (mode === viewMode.value) return;
+  anchorRow = topRowOf?.() ?? null;
+  chooseViewMode(mode);
+}
+
+/** The scroll position that puts `row` at the top of a view `viewH` high. */
+function topAligned(row: number, viewH: number, total: number): number {
+  return scrollTopFor(row + (viewH / ROW_H - 1) / 2, viewH, total, ROW_H);
+}
+
+/** The results view: split panes or one unified pane. */
 export function DiffView({ dimmed }: { dimmed: boolean }) {
+  return viewMode.value === 'unified' ? <UnifiedView dimmed={dimmed} /> : <SplitView dimmed={dimmed} />;
+}
+
+/** Two panes scrolled together, vertically and horizontally (SPEC §14.5). */
+function SplitView({ dimmed }: { dimmed: boolean }) {
   const left = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useViewport(left);
@@ -198,6 +225,25 @@ export function DiffView({ dimmed }: { dimmed: boolean }) {
     };
     return () => {
       app.scrollToRow = null;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const l = left.current;
+    const r = right.current;
+    if (l && r && anchorRow !== null) {
+      const top = topAligned(anchorRow, l.clientHeight, app.totalRows.value);
+      l.scrollTop = top;
+      r.scrollTop = top;
+      setVp({ scrollTop: l.scrollTop, height: l.clientHeight });
+    }
+    anchorRow = null;
+    topRowOf = () => {
+      const el = left.current;
+      return el ? Math.floor(topRow(el.scrollTop, el.clientHeight, app.totalRows.value, ROW_H)) : 0;
+    };
+    return () => {
+      topRowOf = null;
     };
   }, []);
 
@@ -252,6 +298,152 @@ export function DiffView({ dimmed }: { dimmed: boolean }) {
     <div class={dimmed ? 'diff-view dimmed' : 'diff-view'} data-testid="diff-view">
       {pane('l', left, right)}
       {pane('r', right, left)}
+    </div>
+  );
+}
+
+/** Which side of a row a unified line shows. */
+function unifiedSide(row: Row, pair: boolean, sub: number): 'l' | 'r' {
+  if (pair) return sub === 0 ? 'l' : 'r';
+  if (row.fold) return row.l ? 'l' : 'r';
+  return row.r ? 'r' : 'l';
+}
+
+interface UnifiedLine {
+  i: number;
+  sub: number;
+  row: Row | undefined;
+}
+
+/** One pane of stacked lines: unchanged lines once, a changed row as its old
+ *  line (−) then its new one (+). Lines are indexed across rows, so the fixed
+ *  row height and the window of rendered lines work as in the split view. */
+function UnifiedView({ dimmed }: { dimmed: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [vp, setVp] = useViewport(ref);
+  const cache = app.rows;
+  track(cache.tick.value);
+  const hidden = app.hidden.value;
+  const totalRows = app.totalRows.value;
+  const extras = useRef(new Map<number, { rows: readonly Row[]; hidden: ReadonlySet<OpKind>; n: number }>());
+  const index = buildIndex(totalRows, (p) => {
+    const rows = cache.page(p);
+    if (!rows) return 0;
+    let e = extras.current.get(p);
+    if (e?.rows !== rows || e.hidden !== hidden) {
+      e = { rows, hidden, n: pageExtras(rows, hidden) };
+      extras.current.set(p, e);
+    }
+    return e.n;
+  });
+  const win = virtualWindow(vp, index.total, ROW_H);
+  const lines: UnifiedLine[] = [];
+  const start = locate(index, win.first, totalRows, (p) => cache.page(p), hidden);
+  let u = win.first;
+  for (let i = start.row, sub = start.sub; u < win.end && i < totalRows; i++, sub = 0) {
+    const row = cache.row(i);
+    const n = row ? linesOf(row, hidden) : 1;
+    for (let s = sub; s < n && u < win.end; s++, u++) lines.push({ i, sub: s, row });
+  }
+  const rowsShown = lines.map((x) => x.row);
+  const widthFor = useRef<unknown>(null);
+  const width = useRef(0);
+  if (widthFor.current !== app.summary.value) {
+    widthFor.current = app.summary.value;
+    width.current = 0;
+  }
+  width.current = Math.max(width.current, widthOf(rowsShown));
+
+  // What the callbacks below see of the latest render.
+  const latest = useRef({ index, totalRows, hidden });
+  latest.current = { index, totalRows, hidden };
+  // A row to bring into view; kept until its page is loaded, since the
+  // lines above it are only counted then.
+  const pending = useRef<{ row: number; center: boolean } | null>(null);
+  const go = (row: number, center: boolean, behavior: ScrollBehavior): void => {
+    const el = ref.current;
+    if (!el) return;
+    const { index: ix, totalRows: total, hidden: h } = latest.current;
+    const line = lineOf(ix, row, (p) => cache.page(p), h);
+    const top = center
+      ? scrollTopFor(line, el.clientHeight, ix.total, ROW_H)
+      : topAligned(line, el.clientHeight, ix.total);
+    el.scrollTo({ top, behavior });
+    const loaded = cache.page(Math.floor(row / ROW_PAGE)) !== undefined;
+    pending.current = loaded || total === 0 ? null : { row, center };
+  };
+
+  useLayoutEffect(() => {
+    app.scrollToRow = (row) => {
+      go(row, true, prefersReducedMotion() ? 'auto' : 'smooth');
+    };
+    if (anchorRow !== null) go(anchorRow, false, 'auto');
+    anchorRow = null;
+    topRowOf = () => {
+      const el = ref.current;
+      if (!el) return 0;
+      const { index: ix, totalRows: total, hidden: h } = latest.current;
+      const u0 = Math.floor(topRow(el.scrollTop, el.clientHeight, ix.total, ROW_H));
+      return locate(ix, u0, total, (p) => cache.page(p), h).row;
+    };
+    return () => {
+      app.scrollToRow = null;
+      topRowOf = null;
+    };
+  }, []);
+  // Once the page of a pending row has loaded, its line index is exact.
+  useLayoutEffect(() => {
+    const p = pending.current;
+    if (p && cache.page(Math.floor(p.row / ROW_PAGE))) go(p.row, p.center, 'auto');
+  });
+
+  const frame = useRef(0);
+  return (
+    <div class={dimmed ? 'diff-view unified dimmed' : 'diff-view unified'} data-testid="diff-view">
+      <div
+        class="pane"
+        ref={ref}
+        role="region"
+        tabIndex={0}
+        aria-label="Changes (unified results)"
+        data-testid="pane-unified"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          cancelAnimationFrame(frame.current);
+          frame.current = requestAnimationFrame(() => {
+            setVp({ scrollTop: el.scrollTop, height: el.clientHeight });
+          });
+        }}
+      >
+        <div class="pane-content" style={{ height: `${win.height}px`, minWidth: `${width.current}ch` }}>
+          {lines.map(({ i, sub, row }, k) => {
+            const top = `${win.top(win.first + k)}px`;
+            if (!row) {
+              return (
+                <div key={`${i}:${sub}`} class="row" data-row={i} style={{ top }}>
+                  <div class="line loading" />
+                </div>
+              );
+            }
+            const pair = isPair(row, hidden);
+            const side = unifiedSide(row, pair, sub);
+            const line = row[side];
+            return (
+              <div key={`${i}:${sub}`} class={rowClass(i, row)} data-row={i} style={{ top }}>
+                <Cell
+                  row={row}
+                  line={line}
+                  side={side}
+                  doc={side === 'l' ? 'A' : 'B'}
+                  focusable
+                  sym={pair ? (sub === 0 ? '−' : '+') : undefined}
+                  showOpen={sub === 0}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,8 @@ import type { DocId, Summary } from '../worker/protocol';
 import { errorText, formatInt } from '../state/format';
 import { app, docLabel, KIND_LABEL, KIND_ORDER, KIND_SYMBOL, track } from '../state/store';
 import { ChangesList } from './ChangesList';
-import { DiffView } from './rows';
+import { viewMode } from '../state/viewMode';
+import { DiffView, switchViewMode } from './rows';
 
 function Message({ children, testId }: { children: ComponentChildren; testId?: string }) {
   return (
@@ -121,6 +122,28 @@ function Navigation({ disabled }: { disabled: boolean }) {
   );
 }
 
+/** Unified | Split: how the results show (issue #8). */
+function ViewToggle() {
+  const mode = viewMode.value;
+  return (
+    <div class="view-toggle" role="group" aria-label="Diff view">
+      {(['unified', 'split'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={mode === m}
+          data-testid={`view-${m}`}
+          onClick={() => {
+            switchViewMode(m);
+          }}
+        >
+          {m === 'unified' ? 'Unified' : 'Split'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ExportMenu({ disabled }: { disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -213,6 +236,7 @@ function ResultView({ summary }: { summary: Summary }) {
             <Chips summary={summary} />
             <IgnoredNote summary={summary} />
             <Navigation disabled={dimmed} />
+            <ViewToggle />
             <div class="fold-buttons">
               <button type="button" disabled={dimmed} onClick={() => { app.expand('all'); }}>
                 Expand all

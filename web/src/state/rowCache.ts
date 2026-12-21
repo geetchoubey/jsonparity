@@ -28,6 +28,11 @@ export class RowCache {
     if (total < 0) this.request(0);
   }
 
+  /** A loaded page of rows, without requesting it. */
+  page(p: number): readonly Row[] | undefined {
+    return this.pages.get(p);
+  }
+
   /** Row `i`, or `undefined` while its page is loading. */
   row(i: number): Row | undefined {
     const page = Math.floor(i / ROW_PAGE);
