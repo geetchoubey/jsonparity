@@ -938,8 +938,65 @@ kbd {
   margin-left: auto;
 }
 
+.filters {
+  position: relative;
+}
+
+/* The kind filters of a small screen, as a popover under their button. */
+.filters-items {
+  position: absolute;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  margin-top: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 180px;
+  max-width: calc(100vw - 32px);
+}
+
+.filters-items .chip {
+  text-align: left;
+}
+
+/* On larger screens a hairline sits in the gap before each group of the
+   toolbar, except between the fold buttons and the export menu. A group that
+   wraps to the start of a line would show it outside the toolbar, which the
+   clip hides (the 4px of padding keep focus rings visible). */
+@media (min-width: 900px) {
+  .result-toolbar {
+    margin-left: -4px;
+    padding-left: 4px;
+    clip-path: inset(-1000px -1000px -1000px 0);
+    /* The clip makes a stacking context; keep the menus above the results. */
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-toolbar > * + * {
+    position: relative;
+  }
+
+  .result-toolbar > * + *::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 15%;
+    bottom: 15%;
+    border-left: 1px solid var(--border);
+  }
+
+  .result-toolbar > .fold-buttons + .menu::before {
+    content: none;
+  }
+}
+
 .chips,
 .nav,
+.view-toggle,
 .fold-buttons {
   display: flex;
   gap: 6px;
@@ -1100,6 +1157,33 @@ kbd {
   .diff-view {
     height: 50vh;
   }
+}
+
+.diff-view.unified {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.view-toggle {
+  gap: 0;
+}
+
+.view-toggle button {
+  border-radius: 0;
+}
+
+.view-toggle button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.view-toggle button:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-left: -1px;
+}
+
+.view-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg, #fff);
+  border-color: var(--accent);
 }
 
 .pane {
