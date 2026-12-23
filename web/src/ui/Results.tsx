@@ -341,7 +341,7 @@ export function Results() {
     );
   }
   return (
-    <section class="results" aria-label="Results" data-testid="results">
+    <section class="results" aria-label="Results" data-testid="results" id="results-panel" tabIndex={-1}>
       {body}
     </section>
   );
