@@ -158,12 +158,20 @@ test.describe('headers and metadata', () => {
   });
 });
 
+/** The JSON-LD blocks of a page that are of a schema.org type. */
+async function ldBlocks(page: Page, type: string): Promise<string[]> {
+  const all = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((els) => els.map((e) => e.textContent));
+  return all.filter((t) => (JSON.parse(t) as { '@type': string })['@type'] === type);
+}
+
 test.describe('discoverability', () => {
   test('head metadata: description, Open Graph, Twitter, theme colors, SVG favicon', async ({ page, request }) => {
     const requested: string[] = [];
     page.on('request', (r) => requested.push(new URL(r.url()).pathname));
     await open(page);
-    expect(await meta(page, 'name', 'description')).toMatch(/^Free online JSON diff.*never leaves the browser.*key order is ignored/);
+    expect(await meta(page, 'name', 'description')).toMatch(/^Compare two JSON files online with a free JSON diff tool.*No uploads\.$/);
     expect(await meta(page, 'property', 'og:type')).toBe('website');
     expect(await meta(page, 'property', 'og:site_name')).toBe('JSON Parity');
     expect(await meta(page, 'property', 'og:title')).toBe(TITLE);
@@ -288,10 +296,11 @@ test.describe('content routes, loaded directly', () => {
       'Matching values',
       'Arrays',
       'Numbers and tolerance',
+      'Ignored paths',
       'Output and export',
       'Limits',
     ]);
-    for (const h2 of ['Matching values', 'Arrays', 'Numbers and tolerance', 'Output and export', 'Limits']) {
+    for (const h2 of ['Matching values', 'Arrays', 'Numbers and tolerance', 'Ignored paths', 'Output and export', 'Limits']) {
       await expect(page.getByRole('heading', { level: 2, name: h2 })).toBeVisible();
     }
     await expect(page.locator('.example').first().locator('figcaption')).toHaveText(['Original', 'Modified']);
@@ -302,19 +311,20 @@ test.describe('content routes, loaded directly', () => {
     await expect(page.locator('main#route-view')).toContainText('[warehouse="AMS",sku="KB-101"]');
   });
 
-  test('/faq: 8–12 disclosure questions, and the FAQPage JSON-LD matches them', async ({ page }) => {
+  test('/faq: 8–16 disclosure questions, and the FAQPage JSON-LD matches them', async ({ page }) => {
     await page.goto('/faq');
     const summaries = page.locator('main#route-view details > summary');
     const questions = await summaries.allTextContents();
     expect(questions.length).toBeGreaterThanOrEqual(8);
-    expect(questions.length).toBeLessThanOrEqual(12);
+    expect(questions.length).toBeLessThanOrEqual(16);
     expect(questions).toContain('Does it work offline?');
     const answers = await page
       .locator('main#route-view details > p')
       .evaluateAll((ps) => ps.map((p) => p.textContent.replace(/\s+/g, ' ').trim()));
-    const blocks = page.locator('script[type="application/ld+json"]');
-    await expect(blocks).toHaveCount(1);
-    const data = JSON.parse((await blocks.textContent()) ?? '') as {
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    const faqBlocks = await ldBlocks(page, 'FAQPage');
+    expect(faqBlocks).toHaveLength(1);
+    const data = JSON.parse(faqBlocks[0] ?? '') as {
       '@type': string;
       mainEntity: { '@type': string; name: string; acceptedAnswer: { '@type': string; text: string } }[];
     };
@@ -327,6 +337,19 @@ test.describe('content routes, loaded directly', () => {
     await summaries.first().click();
     await expect(first.locator('p')).toBeVisible();
   });
+
+  for (const r of CONTENT_ROUTES) {
+    test(`${r.path}: BreadcrumbList JSON-LD, robots meta and no localhost URL`, async ({ page }) => {
+      await page.goto(r.path);
+      const crumbs = await ldBlocks(page, 'BreadcrumbList');
+      expect(crumbs).toHaveLength(1);
+      const data = JSON.parse(crumbs[0] ?? '') as { itemListElement: { name: string; item: string }[] };
+      expect(data.itemListElement.map((i) => i.item)).toEqual(['https://jsonparity.com/', `https://jsonparity.com${r.path}`]);
+      expect(data.itemListElement[1]?.name).toBe(r.h1);
+      expect(await meta(page, 'name', 'robots')).toMatch(/^index, follow/);
+      expect(await page.content()).not.toContain('localhost');
+    });
+  }
 
   test.describe('with JavaScript disabled', () => {
     test.use({ javaScriptEnabled: false });
@@ -421,7 +444,7 @@ test.describe('in-app navigation', () => {
     await expect(page).toHaveURL(/\/privacy$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/faq$/);
-    await expect(page).toHaveTitle('FAQ: comparing JSON privately — JSON Parity');
+    await expect(page).toHaveTitle('JSON Compare FAQ: Privacy, Large Files, Arrays by ID | JSON Parity');
     await expect(page.getByRole('heading', { level: 1, name: 'Frequently asked questions' })).toBeFocused();
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);

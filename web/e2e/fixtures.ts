@@ -41,7 +41,7 @@ export const test = base.extend<{ csp: { violations: () => Promise<string[]> } }
 export { expect };
 
 /** The page title (SPEC §19). */
-export const TITLE = 'JSON Parity — free online JSON diff, private in your browser';
+export const TITLE = 'JSON Diff & Compare Tool – Free, Private, In-Browser | JSON Parity';
 
 /** The content routes (SPEC §15.1, §19.1): each with its own title,
  *  canonical URL and h1, and its own HTML file for direct loads. */
@@ -55,9 +55,9 @@ const content = (path: string, title: string, label: string, h1: string) => ({
 });
 
 export const CONTENT_ROUTES = [
-  content('/how-it-works', 'How it works: a semantic JSON diff — JSON Parity', 'How it works', 'How JSON Parity compares'),
-  content('/faq', 'FAQ: comparing JSON privately — JSON Parity', 'FAQ', 'Frequently asked questions'),
-  content('/privacy', 'Privacy — JSON Parity', 'Privacy', 'Privacy'),
+  content('/how-it-works', 'How JSON Parity Compares JSON: Arrays, Keys, Tolerance | JSON Parity', 'How it works', 'How JSON Parity compares'),
+  content('/faq', 'JSON Compare FAQ: Privacy, Large Files, Arrays by ID | JSON Parity', 'FAQ', 'Frequently asked questions'),
+  content('/privacy', 'Privacy: JSON Compared Only in Your Browser | JSON Parity', 'Privacy', 'Privacy'),
 ];
 
 /** The host-statistics sentence of the privacy explainer (SPEC §19). */

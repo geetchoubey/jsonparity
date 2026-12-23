@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { buildId } from './build-id.ts';
 import { headersFor, META_CSP, SITE_RULES } from './site-headers.ts';
-import { canonical, ROUTES, type RouteMeta } from './src/routes.ts';
+import { canonical, ORIGIN, ROUTES, type RouteMeta } from './src/routes.ts';
 import { serviceWorker } from './sw-plugin.ts';
 import { themeBoot } from './theme-plugin.ts';
 
@@ -79,6 +79,7 @@ export function routeHead(r: RouteMeta): string {
     `<title>${escapeAttr(r.title)}</title>`,
     `<meta name="description" content="${escapeAttr(r.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
+    '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />',
     `<meta property="og:type" content="${r.ogType}" />`,
     `<meta property="og:title" content="${escapeAttr(r.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(r.social)}" />`,
@@ -115,11 +116,32 @@ export function faqJsonLd(html: string): string {
   return `<script type="application/ld+json">\n${data.replace(/</g, '\\u003c')}\n</script>`;
 }
 
+/** The BreadcrumbList JSON-LD of a content route: Home › the page. */
+export function breadcrumbJsonLd(r: RouteMeta): string {
+  const name = plainText(readSnippet(r.content ?? '').match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? r.path);
+  const data = JSON.stringify(
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'JSON Parity', item: `${ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name, item: canonical(r) },
+      ],
+    },
+    null,
+    2,
+  );
+  return `<script type="application/ld+json">\n${data.replace(/</g, '\\u003c')}\n</script>`;
+}
+
 /** Fills a route file's `<!-- route-head -->` and `<!-- faq-jsonld -->`. */
 function routeMarkers(html: string, file: string): string {
   const route = ROUTES.find((r) => r.file === file);
   let out = html;
-  if (route) out = out.replace(/^([ \t]*)<!--\s*route-head\s*-->/m, (_m, indent: string) => indent + routeHead(route).replaceAll('\n', `\n${indent}`));
+  if (route) {
+    const head = route.content ? `${routeHead(route)}\n${breadcrumbJsonLd(route)}` : routeHead(route);
+    out = out.replace(/^([ \t]*)<!--\s*route-head\s*-->/m, (_m, indent: string) => indent + head.replaceAll('\n', `\n${indent}`));
+  }
   return out.replace(/<!--\s*faq-jsonld\s*-->/, () => faqJsonLd(readSnippet('faq')));
 }
 
