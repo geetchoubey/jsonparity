@@ -17,6 +17,7 @@
       <li><a href="#matching">Matching values</a></li>
       <li><a href="#arrays">Arrays</a></li>
       <li><a href="#tolerance">Numbers and tolerance</a></li>
+      <li><a href="#ignore">Ignored paths</a></li>
       <li><a href="#output">Output and export</a></li>
       <li><a href="#limits">Limits</a></li>
     </ol>
@@ -228,6 +229,28 @@
     </aside>
   </section>
 
+  <section id="ignore" class="doc-section" aria-labelledby="ignore-title">
+    <h2 id="ignore-title">Ignored paths</h2>
+    <p>
+      Fields such as <code>updatedAt</code> or request ids change on every run and are rarely what you want to see.
+      An <strong>ignore path</strong> leaves matching members out of the comparison. A pattern uses the same syntax as
+      array key paths and must end with a key: <code>$.meta.updatedAt</code> ignores one member, and
+      <code>$..updatedAt</code> ignores it at any depth.
+    </p>
+    <div class="example">
+      <figure><figcaption>Original</figcaption><pre><code>{"id": 1, "updatedAt": "2024-01-01"}</code></pre></figure>
+      <figure><figcaption>Modified</figcaption><pre><code>{"id": 1, "updatedAt": "2024-02-02"}</code></pre></figure>
+      <p class="ex-result">
+        With the ignore path <code>$..updatedAt</code>: <span class="mark mark-same" aria-hidden="true">=</span>
+        Identical except ignored paths
+      </p>
+    </div>
+    <p>
+      Ignored members stay visible, greyed out with a <code>⊘</code> mark, when you expand the unchanged parts. An ignored key field still pairs array items. Up to 64 ignore paths can be set. To
+      compare arrays of records by an identifier instead, see <a href="#arrays">matching by a key field</a>.
+    </p>
+  </section>
+
   <section id="output" class="doc-section" aria-labelledby="output-title">
     <h2 id="output-title">Output and export</h2>
 
@@ -257,7 +280,8 @@
       </ul>
       <p>
         The list of changes filters by kind, and <kbd>n</kbd> / <kbd>p</kbd> step through them. Sort keys lists
-        members alphabetically on both sides; it changes only the display.
+        members alphabetically on both sides, which makes two documents easier to read side by side; it changes only
+        the display, never the result.
       </p>
     </div>
 
@@ -302,5 +326,9 @@
       array).
     </p>
     <p class="cta"><a class="open-app" href="/">Open JSON Parity</a></p>
+    <p>
+      Questions about uploads, large files or offline use are answered in the <a href="/faq">JSON compare FAQ</a>;
+      the <a href="/privacy">privacy page</a> explains why your documents never leave the browser.
+    </p>
   </section>
 </article>

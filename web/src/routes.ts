@@ -20,7 +20,7 @@ export interface RouteMeta {
   content: ContentName | null;
 }
 
-export const TITLE = 'JSON Parity — free online JSON diff, private in your browser';
+export const TITLE = 'JSON Diff & Compare Tool – Free, Private, In-Browser | JSON Parity';
 
 export const ROUTES: readonly RouteMeta[] = [
   {
@@ -28,7 +28,7 @@ export const ROUTES: readonly RouteMeta[] = [
     file: 'index.html',
     title: TITLE,
     description:
-      'Free online JSON diff and compare tool. Your data never leaves the browser: key order is ignored, numbers compare by value, and arrays match by content or key.',
+      'Compare two JSON files online with a free JSON diff tool. Match arrays by key or content, ignore paths, sort keys, and set numeric tolerance. Runs privately in your browser. No uploads.',
     social: 'A free, private JSON diff that runs entirely in your browser. Nothing is uploaded.',
     ogType: 'website',
     content: null,
@@ -36,9 +36,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     path: '/how-it-works',
     file: 'how-it-works.html',
-    title: 'How it works: a semantic JSON diff — JSON Parity',
+    title: 'How JSON Parity Compares JSON: Arrays, Keys, Tolerance | JSON Parity',
     description:
-      'How JSON Parity compares JSON by meaning: key order ignored, numbers by value, escapes decoded, arrays matched by content or by key with moves, number tolerance, and JSON Patch export.',
+      'How JSON Parity compares JSON by meaning: key order ignored, numbers by value, arrays matched by content, ID or composite key, numeric tolerance, ignored paths and JSON Patch export.',
     social:
       'Key order, numbers, escapes, arrays by content or key, moves, tolerance and JSON Patch: the rules JSON Parity compares JSON by.',
     ogType: 'article',
@@ -47,9 +47,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     path: '/faq',
     file: 'faq.html',
-    title: 'FAQ: comparing JSON privately — JSON Parity',
+    title: 'JSON Compare FAQ: Privacy, Large Files, Arrays by ID | JSON Parity',
     description:
-      'Answers about JSON Parity, the private, client-side JSON diff: uploads, large files, offline use, key order, arrays and key rules, number tolerance, duplicate keys, accepted JSON and JSON Patch export.',
+      'Answers about JSON Parity, the free, private JSON diff tool: are files uploaded, large files, offline use, comparing arrays by ID, ignoring properties, number tolerance and JSON vs text diff.',
     social: 'Uploads, large files, offline use, key order, arrays, tolerance and export: common questions about JSON Parity.',
     ogType: 'article',
     content: 'faq',
@@ -57,9 +57,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     path: '/privacy',
     file: 'privacy.html',
-    title: 'Privacy — JSON Parity',
+    title: 'Privacy: JSON Compared Only in Your Browser | JSON Parity',
     description:
-      'JSON Parity compares JSON entirely in your browser: nothing is uploaded, the page makes no requests after load, runs no analytics and sets no cookies.',
+      'JSON Parity compares JSON entirely in your browser: nothing is uploaded, the page makes no requests after load, and there are no accounts, analytics, ads or cookies.',
     social: 'Nothing leaves your browser: no uploads, no requests after load, no analytics, no cookies.',
     ogType: 'article',
     content: 'privacy',
