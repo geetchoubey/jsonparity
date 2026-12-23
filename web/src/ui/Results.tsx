@@ -8,7 +8,8 @@ import type { DocId, Summary } from '../worker/protocol';
 import { errorText, formatInt } from '../state/format';
 import { app, docLabel, KIND_LABEL, KIND_ORDER, KIND_SYMBOL, track } from '../state/store';
 import { ChangesList } from './ChangesList';
-import { DiffView } from './rows';
+import { narrow, viewMode } from '../state/viewMode';
+import { DiffView, switchViewMode } from './rows';
 
 function Message({ children, testId }: { children: ComponentChildren; testId?: string }) {
   return (
@@ -51,10 +52,10 @@ function Diagnostics({ docs }: { docs: DocId[] }) {
   );
 }
 
-function Chips({ summary }: { summary: Summary }) {
+function KindChips({ summary }: { summary: Summary }) {
   const hidden = app.hidden.value;
   return (
-    <div class="chips" role="group" aria-label="Show or hide change kinds">
+    <>
       {KIND_ORDER.map((k) => (
         <button
           key={k}
@@ -67,9 +68,61 @@ function Chips({ summary }: { summary: Summary }) {
             app.toggleKind(k);
           }}
         >
-          <span aria-hidden="true">{KIND_SYMBOL[k]}</span> {KIND_LABEL[k]} {formatInt(summary.counts[k])}
+          <span aria-hidden="true">{KIND_SYMBOL[k]}</span> {KIND_LABEL[k]} ({formatInt(summary.counts[k])})
         </button>
       ))}
+    </>
+  );
+}
+
+/** The kind filters: inline chips, or on a small screen a "Filters (n)"
+ *  dropdown, n being how many kinds are hidden. */
+function Chips({ summary }: { summary: Summary }) {
+  const small = narrow.value;
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent) {
+        if (e.key !== 'Escape') return;
+        wrap.current?.querySelector<HTMLElement>('.filters-button')?.focus();
+      } else if (wrap.current?.contains(e.target as Node)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  if (!small) {
+    return (
+      <div class="chips" role="group" aria-label="Show or hide change kinds">
+        <KindChips summary={summary} />
+      </div>
+    );
+  }
+  return (
+    <div class="filters" ref={wrap}>
+      <button
+        type="button"
+        class="filters-button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        data-testid="filters-button"
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        Filters ({formatInt(app.hidden.value.size)}) ▾
+      </button>
+      {open && (
+        <div class="filters-items" role="group" aria-label="Show or hide change kinds">
+          <KindChips summary={summary} />
+        </div>
+      )}
     </div>
   );
 }
@@ -117,6 +170,28 @@ function Navigation({ disabled }: { disabled: boolean }) {
       >
         ›
       </button>
+    </div>
+  );
+}
+
+/** Unified | Split: how the results show (issue #8). */
+function ViewToggle() {
+  const mode = viewMode.value;
+  return (
+    <div class="view-toggle" role="group" aria-label="Diff view">
+      {(['unified', 'split'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={mode === m}
+          data-testid={`view-${m}`}
+          onClick={() => {
+            switchViewMode(m);
+          }}
+        >
+          {m === 'unified' ? 'Unified' : 'Split'}
+        </button>
+      ))}
     </div>
   );
 }
@@ -213,6 +288,7 @@ function ResultView({ summary }: { summary: Summary }) {
             <Chips summary={summary} />
             <IgnoredNote summary={summary} />
             <Navigation disabled={dimmed} />
+            <ViewToggle />
             <div class="fold-buttons">
               <button type="button" disabled={dimmed} onClick={() => { app.expand('all'); }}>
                 Expand all

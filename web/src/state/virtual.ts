@@ -24,7 +24,7 @@ export function contentHeight(total: number, rowH: number): number {
 }
 
 /** The fractional row index at the top of the viewport. */
-function topRow(scrollTop: number, viewH: number, total: number, rowH: number): number {
+export function topRow(scrollTop: number, viewH: number, total: number, rowH: number): number {
   const full = total * rowH;
   const height = contentHeight(total, rowH);
   if (full <= height) return scrollTop / rowH;
