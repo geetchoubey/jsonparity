@@ -607,6 +607,7 @@ export class AppStore {
 
   private maybeLiveDiff(): void {
     clearTimeout(this.liveTimer);
+    if (!this.bothReady.value && !this.engine.compareRequested) this.jumpArmed = false;
     if (!this.bothReady.value || !this.liveDiff.value) return;
     this.liveTimer = window.setTimeout(() => {
       if (!this.bothReady.value || this.engine.compareRequested) return;

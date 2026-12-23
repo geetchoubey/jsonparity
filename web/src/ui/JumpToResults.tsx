@@ -22,6 +22,9 @@ export function jumpShown(first: boolean, intersecting: boolean, prev: boolean):
 export function JumpToResults() {
   const arrived = app.resultsArrived.value;
   const [shown, setShown] = useState(false);
+  // The arrow only stands for results that exist: both inputs complete and
+  // error free, and the results current. Clearing or breaking an input drops it.
+  const live = app.summary.value !== null && app.bothReady.value && !app.stale.value;
 
   // Only a new arrival (not a re-render) decides whether to show.
   useEffect(() => {
@@ -54,9 +57,9 @@ export function JumpToResults() {
   return (
     <>
       <div class="visually-hidden" role="status" aria-live="polite" data-testid="jump-status">
-        {shown ? 'Results updated below.' : ''}
+        {shown && live ? 'Results updated below.' : ''}
       </div>
-      {shown && (
+      {shown && live && (
         <button
           type="button"
           class="jump-to-results"

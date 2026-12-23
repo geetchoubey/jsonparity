@@ -74,3 +74,21 @@ test.describe('jump to results', () => {
     await expect(arrow(page)).toBeVisible();
   });
 });
+
+test.describe('jump to results: tied to valid inputs', () => {
+  test('390px: clearing an input removes the arrow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    await loadSample(page);
+    await expect(arrow(page)).toBeVisible();
+    await setEditor(page, 'A', '');
+    await expect(arrow(page)).toHaveCount(0);
+  });
+
+  test('390px: no arrow while only one input is filled', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    await setEditor(page, 'A', '{"a":1}');
+    await expect(arrow(page)).toHaveCount(0);
+  });
+});
