@@ -18,6 +18,15 @@
       </p>
     </details>
     <details>
+      <summary>How is comparing JSON different from a text diff?</summary>
+      <p>
+        A text diff compares characters and lines, so reformatting, reordered keys or <code>1.0</code> written as
+        <code>1</code> all show up as changes. JSON Parity parses both documents first and compares the data: key
+        order, whitespace, number spelling and string escapes make no difference, and a change of value is shown
+        separately from a change of type. See <a href="/how-it-works#matching">how values are matched</a>.
+      </p>
+    </details>
+    <details>
       <summary>Can it compare large JSON files?</summary>
       <p>
         Yes. Files of hundreds of megabytes are read as streams and parsed in a background worker, so the page stays
@@ -48,6 +57,23 @@
         (Composite) or by the first of several fields that an item has (FirstOf), which suits lists of records. Rule
         paths can use <code>[*]</code> and <code>..</code>, as in <code>$..lineItems</code>. See
         <a href="/how-it-works#arrays">how arrays are matched</a>.
+      </p>
+    </details>
+    <details>
+      <summary>Can I compare arrays by ID or another key?</summary>
+      <p>
+        Yes. Add an array key rule with the path of the array and the field that identifies an item, such as
+        <code>id</code>. Items are then paired by that field wherever they sit, so a reordered list shows moves and
+        edits, not removals and additions. Several fields together (Composite) work for records with a compound key.
+        See <a href="/how-it-works#arrays">matching arrays by key</a>.
+      </p>
+    </details>
+    <details>
+      <summary>Can I ignore specific properties, such as timestamps?</summary>
+      <p>
+        Yes. Add an ignore path such as <code>$.meta.updatedAt</code>, or <code>$..updatedAt</code> to ignore a member
+        at any depth. Ignored members are left out of the comparison. See
+        <a href="/how-it-works#ignore">ignored paths</a>.
       </p>
     </details>
     <details>
@@ -86,7 +112,14 @@
     </details>
     <details>
       <summary>Is JSON Parity free?</summary>
-      <p>Yes. It is free to use with no account, and its source code is open (MIT license).</p>
+      <p>Yes. It is free to use, and its source code is open (MIT license). There are no ads.</p>
+    </details>
+    <details>
+      <summary>Do I need an account?</summary>
+      <p>
+        No. There is no sign-up or login: open the page and compare. Your diff options and display preferences are
+        kept in this browser's local storage, never on a server. See <a href="/privacy">Privacy</a>.
+      </p>
     </details>
   </div>
   <p class="cta"><a class="open-app" href="/">Open JSON Parity</a></p>

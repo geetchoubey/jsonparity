@@ -230,6 +230,11 @@ export class AppStore {
   private highlightTimer: number | undefined;
   /** A `diffDone` is expected (a compare, or an options/swap re-run). */
   private expectDiff = false;
+  /** A compare or sample load is awaiting its results (jump-to-results). */
+  private jumpArmed = false;
+  /** Bumped when the results of a compare or sample load arrive; the
+   *  jump-to-results arrow offers itself on each change, not on re-renders. */
+  readonly resultsArrived = signal(0);
   private sentWire = '';
   private sortPending = false;
   private opsVersion = 0;
@@ -489,6 +494,7 @@ export class AppStore {
     this.setText('A', sample.a);
     this.setText('B', sample.b);
     this.baseline = { a: sample.a, b: sample.b, options: structuredClone(sample.options) };
+    this.jumpArmed = true;
   }
 
   /** Whether the inputs or options differ from the last loaded sample, or
@@ -595,11 +601,13 @@ export class AppStore {
     if (this.identical.value?.equal === true) return;
     this.engine.compare();
     this.expectDiff = true;
+    this.jumpArmed = true;
     this.running.value = { units: 0 };
   }
 
   private maybeLiveDiff(): void {
     clearTimeout(this.liveTimer);
+    if (!this.bothReady.value && !this.engine.compareRequested) this.jumpArmed = false;
     if (!this.bothReady.value || !this.liveDiff.value) return;
     this.liveTimer = window.setTimeout(() => {
       if (!this.bothReady.value || this.engine.compareRequested) return;
@@ -878,6 +886,8 @@ export class AppStore {
       this.highlight.value = null;
       this.fullTexts.value = new Map();
       this.rows.reset(summary.totalRows);
+      if (this.jumpArmed) this.resultsArrived.value++;
+      this.jumpArmed = false;
     });
     this.loadOps();
   }

@@ -11,6 +11,7 @@ import { Dialog } from './Dialog';
 import { ActiveOptions } from './ActiveOptions';
 import { OptionsBar } from './OptionsBar';
 import { Panel } from './Panel';
+import { JumpToResults } from './JumpToResults';
 import { Results } from './Results';
 import { RouteView } from './RouteView';
 import { SampleMenu } from './SampleMenu';
@@ -406,6 +407,7 @@ export function App() {
       <ReportDialog />
       <Pane />
       <Toasts />
+      {onTool && <JumpToResults />}
     </>
   );
 }
