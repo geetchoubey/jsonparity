@@ -171,7 +171,7 @@ test.describe('discoverability', () => {
     const requested: string[] = [];
     page.on('request', (r) => requested.push(new URL(r.url()).pathname));
     await open(page);
-    expect(await meta(page, 'name', 'description')).toMatch(/^Compare two JSON files online with a free JSON diff tool.*No uploads\.$/);
+    expect(await meta(page, 'name', 'description')).toMatch(/^Compare JSON online with a free, private JSON diff tool.*No uploads\.$/);
     expect(await meta(page, 'property', 'og:type')).toBe('website');
     expect(await meta(page, 'property', 'og:site_name')).toBe('JSON Parity');
     expect(await meta(page, 'property', 'og:title')).toBe(TITLE);

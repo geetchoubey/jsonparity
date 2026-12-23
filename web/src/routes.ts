@@ -28,7 +28,7 @@ export const ROUTES: readonly RouteMeta[] = [
     file: 'index.html',
     title: TITLE,
     description:
-      'Compare two JSON files online with a free JSON diff tool. Match arrays by key or content, ignore paths, sort keys, and set numeric tolerance. Runs privately in your browser. No uploads.',
+      'Compare JSON online with a free, private JSON diff tool. Compare objects and arrays, match items by key, configure numeric tolerance, and identify differences. No uploads.',
     social: 'A free, private JSON diff that runs entirely in your browser. Nothing is uploaded.',
     ogType: 'website',
     content: null,
